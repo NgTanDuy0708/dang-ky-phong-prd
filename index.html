@@ -250,11 +250,9 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tabBtnBook" onclick="switchTab('book')">Đăng ký phòng</button>
       <button type="button" class="tab-btn" id="tabBtnOverview" onclick="switchTab('overview')">Lịch toàn Trường</button>
-      <button type="button" class="tab-btn" id="tabBtnManage" onclick="switchTab('manage')">Tra cứu &amp; Duyệt</button>
     </div>
 
     <div class="notice-top">
-      <b>Lưu ý:</b> Tự động chặn trùng lịch &amp; đặt trước tối đa <b>30 ngày</b>. Đơn gửi sẽ ở trạng thái <b>Chờ Phòng TCHC duyệt</b>. Khi họp/sử dụng xong, vui lòng <b>báo lại nhóm trực Phòng TCHC</b>.
     </div>
 
     <!-- ==================== TAB 1: ĐĂNG KÝ PHÒNG ==================== -->
@@ -290,16 +288,10 @@
               <option value="">-- Đang tải dữ liệu... --</option>
             </select>
           </div>
-          <div class="field">
-            <label class="field-label" for="phong">Phòng đăng ký <span class="req">*</span></label>
-            <select id="phong" required>
-              <option value="">-- Chọn phòng cụ thể --</option>
-            </select>
-          </div>
         </div>
 
         <div class="field hidden" id="wrapPhongChiTiet">
-          <label class="field-label" for="phongCuTheThem">Ghi rõ phòng cụ thể tại Tòa nhà Lạc Hồng (nếu có)</label>
+          <label class="field-label" for="phongCuTheThem">Ghi rõ phòng cụ thể (nếu có)</label>
           <input type="text" id="phongCuTheThem" placeholder="Ví dụ: T2.1.1, T3.2.2, thang máy, tầng 4...">
         </div>
 
@@ -307,11 +299,6 @@
           <div class="field">
             <label class="field-label" for="ngay">Ngày sử dụng <span class="req">*</span></label>
             <input type="date" id="ngay" required>
-            <div class="hint" id="ngayHint">Chỉ đặt từ hôm nay đến tối đa 30 ngày tới.</div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="soNguoi">Số lượng người tham gia <span class="req">*</span></label>
-            <input type="number" id="soNguoi" min="1" max="500" placeholder="Ví dụ: 15" required>
           </div>
         </div>
 
@@ -346,13 +333,8 @@
               <option value="Họp / Hội nghị">Họp / Hội nghị</option>
               <option value="Lớp học">Lớp học</option>
               <option value="Sửa chữa / Bảo trì">Sửa chữa / Bảo trì</option>
-              <option value="Phòng thể dục">Phòng thể dục</option>
               <option value="Khác">Lý do khác (ghi ở Ghi chú)</option>
             </select>
-          </div>
-          <div class="field">
-            <label class="field-label" for="noiDungNgan">Nội dung ngắn (không bắt buộc)</label>
-            <input type="text" id="noiDungNgan" placeholder="VD: Họp giao ban Khoa, sửa máy lạnh...">
           </div>
         </div>
 
@@ -360,12 +342,9 @@
           <label class="field-label">Yêu cầu (nước uống, hậu cần, kỹ thuật)</label>
           <div class="checks" id="yeuCauChecks">
             <label class="check-item"><input type="checkbox" value="Nước uống đóng chai"> <span>Nước uống đóng chai</span></label>
-            <label class="check-item"><input type="checkbox" value="Nước bình / Ly"> <span>Nước bình / Ly</span></label>
             <label class="check-item"><input type="checkbox" value="Máy chiếu / Màn chiếu"> <span>Máy chiếu / Màn chiếu</span></label>
             <label class="check-item"><input type="checkbox" value="Micro / Âm thanh"> <span>Micro / Âm thanh</span></label>
             <label class="check-item"><input type="checkbox" value="Họp trực tuyến (Zoom / Meet)"> <span>Họp trực tuyến (Zoom/Meet)</span></label>
-            <label class="check-item"><input type="checkbox" value="Mở máy lạnh trước"> <span>Mở máy lạnh trước</span></label>
-            <label class="check-item"><input type="checkbox" value="Mở khóa cửa / Thang máy Lạc Hồng"> <span>Mở cửa / Thang máy Lạc Hồng</span></label>
           </div>
         </div>
 
@@ -388,11 +367,11 @@
 
       <div id="resultScreen" class="result-screen">
         <div style="font-size: 40px;">📩</div>
-        <h2 style="margin: 6px 0 4px; color: #164e87;">ĐÃ GỬI ĐƠN — CHỜ PHÒNG TCHC DUYỆT!</h2>
-        <p style="margin: 0; font-size: 13.8px; color: #475569;">Khung giờ đã được tạm giữ và gửi ngay tới nhóm trực Phòng TCHC để duyệt.</p>
+        <h2 style="margin: 6px 0 4px; color: #164e87;">ĐÃ GỬI ĐƠN!</h2>
+        <p style="margin: 0; font-size: 13.8px; color: #475569;">Khung giờ đã được gửi tới nhóm trực Phòng TCHC.</p>
         <div id="resultSummary" class="result-card"></div>
         <div class="status-panel warn" style="text-align: left;">
-          <b>NHẮC LẠI:</b> Khi họp / sử dụng xong, Thầy/Cô, Anh/Chị vui lòng báo lại nhóm trực Phòng TCHC để kiểm tra, tắt thiết bị điện và khóa phòng. Anh/Chị có thể xem kết quả duyệt tại tab <b>Tra cứu &amp; Duyệt</b>.
+          <b>NHẮC LẠI:</b> Khi họp / sử dụng xong, Thầy/Cô, Anh/Chị vui lòng báo lại nhóm trực Phòng TCHC để kiểm tra, tắt thiết bị điện và khóa phòng.</b>.
         </div>
         <button type="button" class="btn btn-outline" onclick="taoDonMoi()">+ Đăng ký thêm phòng khác</button>
       </div>
@@ -411,61 +390,13 @@
           <label class="field-label" for="overviewNgay">Chọn ngày xem</label>
           <input type="date" id="overviewNgay">
         </div>
-        <div class="field" style="margin-bottom: 0;">
-          <label class="field-label" for="overviewKhuVuc">Lọc theo khu vực</label>
-          <select id="overviewKhuVuc">
-            <option value="">Tất cả khu vực</option>
-          </select>
-        </div>
       </div>
       <div id="overviewBody" class="status-panel">Đang tải lịch toàn Trường...</div>
     </div>
 
-    <!-- ==================== TAB 3: TRA CỨU & DUYỆT ĐƠN ==================== -->
-    <div id="panelManage" class="tab-panel">
-      <!-- Phần 3A: Dành cho người duyệt Phòng TCHC (tự nổi lên trên nếu mở từ link ?duyet=...) -->
-      <div id="adminSection">
-        <div class="section-title">Duyệt đơn nhanh (Dành cho cán bộ Phòng TCHC)</div>
-        <div id="adminLoginBox" class="card">
-          <div class="row-2">
-            <div class="field" style="margin-bottom: 8px;">
-              <label class="field-label" for="approverName">Tên người duyệt</label>
-              <input type="text" id="approverName" placeholder="VD: Chị Lan - P.TCHC">
-            </div>
-            <div class="field" style="margin-bottom: 8px;">
-              <label class="field-label" for="approverPin">Mã PIN duyệt</label>
-              <input type="password" id="approverPin" placeholder="Nhập mã duyệt Phòng TCHC">
-            </div>
-          </div>
-          <button type="button" class="btn btn-primary" onclick="loadPendingApprovals()">Mở danh sách chờ duyệt</button>
-          <span class="hint" style="margin-left: 8px;">(Chỉ cần nhập 1 lần, máy tự nhớ cho lần sau)</span>
-          <div id="adminAuthErr" class="status-panel error hidden" style="margin-top: 10px;"></div>
-        </div>
 
-        <div id="adminQueueBox" class="hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-            <span id="adminWelcome" style="font-size:13.5px; font-weight:600; color:#164e87;"></span>
-            <div>
-              <button type="button" class="btn btn-outline" style="padding:6px 11px; font-size:12.8px;" onclick="loadPendingApprovals()">Tải lại</button>
-              <button type="button" class="btn btn-gray" style="padding:6px 11px; font-size:12.8px;" onclick="logoutApprover()">Đổi người/PIN</button>
-            </div>
-          </div>
-          <div id="adminActionFeedback" class="status-panel ok hidden"></div>
-          <div id="adminCards"></div>
-        </div>
-      </div>
 
-      <hr class="divider">
-
-      <!-- Phần 3B: Dành cho Thầy/Cô tra cứu trạng thái đơn -->
-      <div id="lookupSection">
-        <div class="section-title">Tra cứu trạng thái đơn của Thầy/Cô</div>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="lookupQuery" placeholder="Nhập SĐT (10 số) hoặc Mã đơn DK-...">
-          <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="runLookup()">Tra cứu</button>
-        </div>
-        <div id="lookupResults" style="margin-top: 12px;"></div>
-      </div>
+    
     </div>
   </div>
 
