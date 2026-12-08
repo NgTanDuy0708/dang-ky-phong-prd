@@ -42,31 +42,7 @@
     }
     .header .sub { font-size: 12.5px; opacity: 0.9; margin: 0; }
 
-    /* 2 Tabs gọn cân đối */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      background: #e9eff6;
-      border-bottom: 1.5px solid #d2dfec;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 12px 8px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #425466;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      transition: all 0.15s;
-    }
-    .tab-btn.active {
-      background: #ffffff;
-      color: #164e87;
-      border-bottom-color: #164e87;
-    }
-    .tab-panel { display: none; padding: 16px 18px 22px; }
-    .tab-panel.active { display: block; }
+    .body-wrap { padding: 16px 18px 22px; }
 
     .section-title {
       font-size: 13.5px;
@@ -132,17 +108,6 @@
     .booked-list { margin: 7px 0 0; padding-left: 18px; font-size: 13px; }
     .booked-list li { margin-bottom: 4px; }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      vertical-align: middle;
-      background: #dbeafe;
-      color: #1e40af;
-    }
-
     .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
     @media (max-width: 500px) { .checks { grid-template-columns: 1fr; } }
     .check-item { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; cursor: pointer; }
@@ -172,26 +137,6 @@
     .btn-outline { background: #fff; color: #164e87; border: 1.5px solid #164e87; }
     .btn-block { width: 100%; }
 
-    .card {
-      border: 1.5px solid #d8e2ee;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      background: #fff;
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-    .card-title { font-weight: 700; font-size: 15px; color: #164e87; }
-
-    .quick-dates { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .quick-dates .btn { padding: 7px 12px; font-size: 13px; }
-
     .result-screen { display: none; text-align: center; padding: 14px 4px; }
     .result-card {
       text-align: left;
@@ -214,13 +159,7 @@
       <p class="sub">Kính gửi: Toàn thể viên chức, người lao động của Trường</p>
     </div>
 
-    <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabBtnBook" onclick="switchTab('book')">Đăng ký phòng</button>
-      <button type="button" class="tab-btn" id="tabBtnOverview" onclick="switchTab('overview')">Lịch toàn Trường</button>
-    </div>
-
-    <!-- ==================== TAB 1: ĐĂNG KÝ PHÒNG ==================== -->
-    <div id="panelBook" class="tab-panel active">
+    <div class="body-wrap">
       <form id="bookingForm" novalidate>
         <div class="section-title">1. Thông tin người đăng ký</div>
 
@@ -307,8 +246,9 @@
         </div>
 
         <div class="field">
-          <label class="field-label" for="ghiChu">Ghi chú thêm / Yêu cầu cụ thể</label>
+          <label class="field-label" for="ghiChu">Ghi chú thêm / Yêu cầu cụ thể <span id="ghiChuReq" class="req hidden">*</span></label>
           <textarea id="ghiChu" placeholder="Ghi rõ số lượng người/chai nước, cách sắp xếp bàn ghế, nội dung công việc..."></textarea>
+          <div class="hint hidden" id="ghiChuHint" style="color: #d93025;">Bạn đã chọn Lý do khác — vui lòng ghi rõ lý do sử dụng vào ô này.</div>
         </div>
 
         <div class="confirm-box">
@@ -334,21 +274,6 @@
         <button type="button" class="btn btn-outline" onclick="taoDonMoi()">+ Đăng ký thêm phòng khác</button>
       </div>
     </div>
-
-    <!-- ==================== TAB 2: LỊCH TOÀN TRƯỜNG ==================== -->
-    <div id="panelOverview" class="tab-panel">
-      <div class="section-title">Xem nhanh lịch đã đăng ký theo ngày</div>
-      <div class="quick-dates">
-        <button type="button" class="btn btn-outline" onclick="setOverviewOffset(0)">Hôm nay</button>
-        <button type="button" class="btn btn-outline" onclick="setOverviewOffset(1)">Ngày mai</button>
-        <button type="button" class="btn btn-outline" onclick="setOverviewOffset(2)">Ngày kia</button>
-      </div>
-      <div class="field">
-        <label class="field-label" for="overviewNgay">Chọn ngày xem</label>
-        <input type="date" id="overviewNgay">
-      </div>
-      <div id="overviewBody" class="status-panel">Đang tải lịch toàn Trường...</div>
-    </div>
   </div>
 
   <script>
@@ -356,7 +281,6 @@
 
     let allRooms = [];
     let currentDayBookings = [];
-    let overviewBookings = [];
     let serverToday = "";
     let serverMaxDate = "";
     let isBlockedNow = false;
@@ -402,13 +326,11 @@
       return await resp.json();
     }
 
-    function switchTab(name) {
-      ["book", "overview"].forEach(function (t) {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById("tabBtn" + cap).classList.toggle("active", t === name);
-        document.getElementById("panel" + cap).classList.toggle("active", t === name);
-      });
-      if (name === "overview") loadOverviewSchedule();
+    function updateGhiChuRequirement() {
+      const isOther = document.getElementById("lyDo").value === "Khác";
+      document.getElementById("ghiChuReq").classList.toggle("hidden", !isOther);
+      document.getElementById("ghiChuHint").classList.toggle("hidden", !isOther);
+      document.getElementById("ghiChu").required = isOther;
     }
 
     function initTimePickers() {
@@ -550,7 +472,7 @@
       } else {
         panel.className = "status-panel ok";
         panel.innerHTML =
-          "<b>Sẵn sàng gửi đăng ký:</b> <b>" + esc(kv) + "</b> khung <b>" + t.bd + " – " + t.kt + "</b> ngày " + fmtDateVN(ngay) + " (Phòng TCHC sẽ sắp xếp phòng cụ thể)." +
+          "<b>Sẵn sàng gửi đăng ký:</b> <b>" + esc(kv) + "</b> khung <b>" + t.bd + " – " + t.kt + "</b> ngày " + fmtDateVN(ngay) + " (Phòng TCHC sẽ sắp xếp phòng)." +
           bookedHtml;
         btn.disabled = false;
       }
@@ -580,69 +502,13 @@
       loadDaySchedule();
     }
 
-    // ===== TAB 2: LỊCH TOÀN TRƯỜNG =====
-    function setOverviewOffset(days) {
-      const base = serverToday ? new Date(serverToday + "T00:00:00") : new Date();
-      base.setDate(base.getDate() + days);
-      const iso = base.getFullYear() + "-" + pad2(base.getMonth() + 1) + "-" + pad2(base.getDate());
-      document.getElementById("overviewNgay").value = iso;
-      loadOverviewSchedule();
-    }
-
-    async function loadOverviewSchedule() {
-      const ngay = document.getElementById("overviewNgay").value || serverToday;
-      const body = document.getElementById("overviewBody");
-      body.className = "status-panel";
-      body.innerHTML = "Đang tải lịch toàn Trường ngày " + fmtDateVN(ngay) + "...";
-      try {
-        const res = await apiGet({ action: "schedule", ngay: ngay });
-        overviewBookings = (res && res.lichTrongNgay) ? res.lichTrongNgay : [];
-        renderOverview();
-      } catch (err) {
-        body.className = "status-panel error";
-        body.innerHTML = "Không tải được lịch: " + esc(err.message);
-      }
-    }
-
-    function renderOverview() {
-      const body = document.getElementById("overviewBody");
-      const ngay = document.getElementById("overviewNgay").value;
-
-      if (!overviewBookings.length) {
-        body.className = "status-panel ok";
-        body.innerHTML = "<b>Ngày " + fmtDateVN(ngay) + ":</b> Hiện chưa có đơn đăng ký nào — tất cả các phòng đang trống.";
-        return;
-      }
-
-      const byArea = {};
-      overviewBookings.forEach(function (b) {
-        const key = b.khuVuc || "Khác";
-        if (!byArea[key]) byArea[key] = [];
-        byArea[key].push(b);
-      });
-
-      let html = "<div style='margin-bottom:10px'><b>Tổng hợp lịch ngày " + fmtDateVN(ngay) + ":</b> <span class='badge'>" + overviewBookings.length + " lượt đăng ký</span></div>";
-      Object.keys(byArea).forEach(function (kv) {
-        const list = byArea[kv];
-        html += "<div class='card'><div class='card-head'><span class='card-title'>" + esc(kv) + "</span><span class='badge'>" + list.length + " lượt</span></div>" +
-          "<ul class='booked-list' style='margin-top:4px'>" +
-          list.map(function (b) {
-            const pTag = (b.phong && b.phong !== kv) ? (" — <b>" + esc(b.phong) + "</b>") : "";
-            return "<li><b>" + esc(b.gioBatDau) + " – " + esc(b.gioKetThuc) + "</b>" + pTag + ": " + esc(b.donVi) + " (" + esc(b.lyDo) + ")</li>";
-          }).join("") +
-          "</ul></div>";
-      });
-
-      body.className = "";
-      body.innerHTML = html;
-    }
-
     document.addEventListener("DOMContentLoaded", async function () {
       initTimePickers();
+      updateGhiChuRequirement();
 
       document.getElementById("khuVuc").addEventListener("change", evaluateAvailability);
       document.getElementById("ngay").addEventListener("change", loadDaySchedule);
-      document.getElementById("overviewNgay").addEventListener("change", loadOverviewSchedule);
+      document.getElementById("lyDo").addEventListener("change", updateGhiChuRequirement);
       document.getElementById("sdt").addEventListener("blur", function () {
         const s = cleanPhone(this.value);
         const hint = document.getElementById("sdtHint");
@@ -670,9 +536,6 @@
         ngayEl.min = serverToday;
         ngayEl.max = serverMaxDate;
         ngayEl.value = serverToday;
-
-        document.getElementById("overviewNgay").value = serverToday;
-        overviewBookings = currentDayBookings;
 
         populateKhuVuc();
       } catch (err) {
@@ -703,6 +566,15 @@
         const yeuCauChecked = Array.from(document.querySelectorAll("#yeuCauChecks input:checked")).map(function (el) { return el.value; });
         const khuVuc = document.getElementById("khuVuc").value;
         const phongCuThe = document.getElementById("phongCuTheThem").value.trim();
+        const lyDo = document.getElementById("lyDo").value;
+        const ghiChu = document.getElementById("ghiChu").value.trim();
+
+        if (lyDo === "Khác" && !ghiChu) {
+          errBox.textContent = "Khi chọn Lý do khác, vui lòng ghi rõ lý do vào ô Ghi chú thêm / Yêu cầu cụ thể.";
+          errBox.classList.remove("hidden");
+          document.getElementById("ghiChu").focus();
+          return;
+        }
 
         const payload = {
           action: "book",
@@ -715,9 +587,9 @@
           ngay: document.getElementById("ngay").value,
           gioBatDau: t.bd,
           gioKetThuc: t.kt,
-          lyDo: document.getElementById("lyDo").value,
+          lyDo: lyDo,
           yeuCau: yeuCauChecked,
-          ghiChu: document.getElementById("ghiChu").value.trim(),
+          ghiChu: ghiChu,
           xacNhanBaoTruc: document.getElementById("xacNhanBaoTruc").checked
         };
 
@@ -766,7 +638,7 @@
             "<b>Địa điểm:</b> " + esc(payload.khuVuc) + (payload.phongCuTheThem ? (" — Phòng: " + esc(payload.phongCuTheThem)) : "") + "<br>" +
             "<b>Thời gian:</b> " + esc(payload.gioBatDau) + " – " + esc(payload.gioKetThuc) + " | Ngày " + fmtDateVN(payload.ngay) + "<br>" +
             "<b>Người đăng ký:</b> " + esc(payload.hoTen) + " (" + esc(payload.donVi) + ") — " + esc(payload.sdt) + "<br>" +
-            "<b>Lý do:</b> " + esc(payload.lyDo);
+            "<b>Lý do:</b> " + esc(payload.lyDo) + (payload.ghiChu ? ("<br><b>Ghi chú:</b> " + esc(payload.ghiChu)) : "");
         } catch (err) {
           btn.disabled = false;
           btn.textContent = "Gửi đăng ký phòng";
