@@ -223,17 +223,7 @@
 
         <div id="statusPanel" class="status-panel">Đang tải lịch phòng...</div>
 
-        <div class="section-title">3. Lý do &amp; Yêu cầu hậu cần, kỹ thuật</div>
-
-        <div class="field">
-          <label class="field-label" for="lyDo">Lý do sử dụng <span class="req">*</span></label>
-          <select id="lyDo" required>
-            <option value="Họp / Hội nghị">Họp / Hội nghị</option>
-            <option value="Lớp học">Lớp học</option>
-            <option value="Sửa chữa / Bảo trì">Sửa chữa / Bảo trì</option>
-            <option value="Khác">Lý do khác (ghi ở Ghi chú)</option>
-          </select>
-        </div>
+        <div class="section-title">3. Nội dung &amp; Yêu cầu hậu cần, kỹ thuật</div>
 
         <div class="field">
           <label class="field-label" for="noiDungDangKy">Nội dung đăng ký <span class="req">*</span></label>
@@ -241,19 +231,21 @@
         </div>
 
         <div class="field">
-          <label class="field-label">Yêu cầu (nước uống, hậu cần, kỹ thuật)</label>
+          <label class="field-label">Yêu cầu (nước uống, hậu cần, kỹ thuật) <span class="req">*</span></label>
           <div class="checks" id="yeuCauChecks">
+            <label class="check-item"><input type="checkbox" id="chkKhong" value="Không"> <span>Không</span></label>
             <label class="check-item"><input type="checkbox" value="Nước uống đóng chai"> <span>Nước uống đóng chai</span></label>
             <label class="check-item"><input type="checkbox" value="Máy chiếu / Màn chiếu"> <span>Máy chiếu / Màn chiếu</span></label>
             <label class="check-item"><input type="checkbox" value="Micro / Âm thanh"> <span>Micro / Âm thanh</span></label>
             <label class="check-item"><input type="checkbox" value="Họp trực tuyến (Zoom / Meet)"> <span>Họp trực tuyến (Zoom/Meet)</span></label>
+            <label class="check-item"><input type="checkbox" id="chkKhac" value="Khác"> <span>Khác (ghi rõ ở Ghi chú)</span></label>
           </div>
         </div>
 
         <div class="field">
           <label class="field-label" for="ghiChu">Ghi chú thêm / Yêu cầu cụ thể <span id="ghiChuReq" class="req hidden">*</span></label>
-          <textarea id="ghiChu" placeholder="Ghi rõ số lượng người/chai nước, cách sắp xếp bàn ghế, nội dung công việc..."></textarea>
-          <div class="hint hidden" id="ghiChuHint" style="color: #d93025;">Bạn đã chọn Lý do khác — vui lòng ghi rõ lý do sử dụng vào ô này.</div>
+          <textarea id="ghiChu" placeholder="Ghi rõ số lượng người/chai nước, yêu cầu cụ thể khác..."></textarea>
+          <div class="hint hidden" id="ghiChuHint" style="color: #d93025;">Bạn đã chọn Yêu cầu khác — vui lòng ghi rõ yêu cầu vào ô này.</div>
         </div>
 
         <div class="confirm-box">
@@ -332,10 +324,25 @@
     }
 
     function updateGhiChuRequirement() {
-      const isOther = document.getElementById("lyDo").value === "Khác";
+      const isOther = document.getElementById("chkKhac").checked;
       document.getElementById("ghiChuReq").classList.toggle("hidden", !isOther);
       document.getElementById("ghiChuHint").classList.toggle("hidden", !isOther);
       document.getElementById("ghiChu").required = isOther;
+    }
+
+    function initYeuCauCheckboxes() {
+      const allChecks = Array.from(document.querySelectorAll("#yeuCauChecks input[type='checkbox']"));
+      const chkKhong = document.getElementById("chkKhong");
+      allChecks.forEach(function (el) {
+        el.addEventListener("change", function () {
+          if (el === chkKhong && chkKhong.checked) {
+            allChecks.forEach(function (other) { if (other !== chkKhong) other.checked = false; });
+          } else if (el !== chkKhong && el.checked) {
+            chkKhong.checked = false;
+          }
+          updateGhiChuRequirement();
+        });
+      });
     }
 
     function initTimePickers() {
@@ -509,11 +516,11 @@
 
     document.addEventListener("DOMContentLoaded", async function () {
       initTimePickers();
+      initYeuCauCheckboxes();
       updateGhiChuRequirement();
 
       document.getElementById("khuVuc").addEventListener("change", evaluateAvailability);
       document.getElementById("ngay").addEventListener("change", loadDaySchedule);
-      document.getElementById("lyDo").addEventListener("change", updateGhiChuRequirement);
       document.getElementById("sdt").addEventListener("blur", function () {
         const s = cleanPhone(this.value);
         const hint = document.getElementById("sdtHint");
@@ -571,9 +578,9 @@
         const yeuCauChecked = Array.from(document.querySelectorAll("#yeuCauChecks input:checked")).map(function (el) { return el.value; });
         const khuVuc = document.getElementById("khuVuc").value;
         const phongCuThe = document.getElementById("phongCuTheThem").value.trim();
-        const lyDo = document.getElementById("lyDo").value;
         const noiDungDangKy = document.getElementById("noiDungDangKy").value.trim();
         const ghiChu = document.getElementById("ghiChu").value.trim();
+        const chonKhac = document.getElementById("chkKhac").checked;
 
         if (!noiDungDangKy) {
           errBox.textContent = "Vui lòng nhập Nội dung đăng ký.";
@@ -581,8 +588,13 @@
           document.getElementById("noiDungDangKy").focus();
           return;
         }
-        if (lyDo === "Khác" && !ghiChu) {
-          errBox.textContent = "Khi chọn Lý do khác, vui lòng ghi rõ lý do vào ô Ghi chú thêm / Yêu cầu cụ thể.";
+        if (yeuCauChecked.length === 0) {
+          errBox.textContent = "Vui lòng chọn ít nhất 1 mục ở phần Yêu cầu (hoặc chọn Không).";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (chonKhac && !ghiChu) {
+          errBox.textContent = "Khi chọn Yêu cầu khác, vui lòng ghi rõ yêu cầu vào ô Ghi chú thêm / Yêu cầu cụ thể.";
           errBox.classList.remove("hidden");
           document.getElementById("ghiChu").focus();
           return;
@@ -599,7 +611,6 @@
           ngay: document.getElementById("ngay").value,
           gioBatDau: t.bd,
           gioKetThuc: t.kt,
-          lyDo: lyDo,
           noiDungDangKy: noiDungDangKy,
           yeuCau: yeuCauChecked,
           ghiChu: ghiChu,
@@ -651,8 +662,8 @@
             "<b>Địa điểm:</b> " + esc(payload.khuVuc) + (payload.phongCuTheThem ? (" — Phòng: " + esc(payload.phongCuTheThem)) : "") + "<br>" +
             "<b>Thời gian:</b> " + esc(payload.gioBatDau) + " – " + esc(payload.gioKetThuc) + " | Ngày " + fmtDateVN(payload.ngay) + "<br>" +
             "<b>Người đăng ký:</b> " + esc(payload.hoTen) + " (" + esc(payload.donVi) + ") — " + esc(payload.sdt) + "<br>" +
-            "<b>Lý do:</b> " + esc(payload.lyDo) + "<br>" +
-            "<b>Nội dung đăng ký:</b> " + esc(payload.noiDungDangKy) + (payload.ghiChu ? ("<br><b>Ghi chú:</b> " + esc(payload.ghiChu)) : "");
+            "<b>Nội dung đăng ký:</b> " + esc(payload.noiDungDangKy) + "<br>" +
+            "<b>Yêu cầu:</b> " + esc(payload.yeuCau.join(", ")) + (payload.ghiChu ? ("<br><b>Ghi chú:</b> " + esc(payload.ghiChu)) : "");
         } catch (err) {
           btn.disabled = false;
           btn.textContent = "Gửi đăng ký phòng";
