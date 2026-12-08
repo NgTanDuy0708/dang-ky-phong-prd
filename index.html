@@ -65,6 +65,7 @@
     .req { color: #d93025; }
     input[type="text"],
     input[type="tel"],
+    input[type="number"],
     input[type="date"],
     select,
     textarea {
@@ -197,9 +198,15 @@
           </div>
         </div>
 
-        <div class="field">
-          <label class="field-label" for="ngay">Ngày sử dụng <span class="req">*</span></label>
-          <input type="date" id="ngay" required>
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="ngay">Ngày sử dụng <span class="req">*</span></label>
+            <input type="date" id="ngay" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="soNguoi">Số lượng người tham gia <span class="req">*</span></label>
+            <input type="number" id="soNguoi" min="1" max="500" inputmode="numeric" placeholder="Ví dụ: 15" required>
+          </div>
         </div>
 
         <div class="row-2">
@@ -578,10 +585,17 @@
         const yeuCauChecked = Array.from(document.querySelectorAll("#yeuCauChecks input:checked")).map(function (el) { return el.value; });
         const khuVuc = document.getElementById("khuVuc").value;
         const phongCuThe = document.getElementById("phongCuTheThem").value.trim();
+        const soNguoi = parseInt(document.getElementById("soNguoi").value, 10);
         const noiDungDangKy = document.getElementById("noiDungDangKy").value.trim();
         const ghiChu = document.getElementById("ghiChu").value.trim();
         const chonKhac = document.getElementById("chkKhac").checked;
 
+        if (isNaN(soNguoi) || soNguoi < 1) {
+          errBox.textContent = "Vui lòng nhập Số lượng người tham gia (lớn hơn 0).";
+          errBox.classList.remove("hidden");
+          document.getElementById("soNguoi").focus();
+          return;
+        }
         if (!noiDungDangKy) {
           errBox.textContent = "Vui lòng nhập Nội dung đăng ký.";
           errBox.classList.remove("hidden");
@@ -605,6 +619,7 @@
           hoTen: document.getElementById("hoTen").value.trim(),
           donVi: document.getElementById("donVi").value,
           sdt: sdtClean,
+          soNguoi: soNguoi,
           khuVuc: khuVuc,
           phong: phongCuThe || khuVuc,
           phongCuTheThem: phongCuThe,
@@ -661,6 +676,7 @@
             "<b>Mã đơn:</b> " + esc(res.maDon) + "<br>" +
             "<b>Địa điểm:</b> " + esc(payload.khuVuc) + (payload.phongCuTheThem ? (" — Phòng: " + esc(payload.phongCuTheThem)) : "") + "<br>" +
             "<b>Thời gian:</b> " + esc(payload.gioBatDau) + " – " + esc(payload.gioKetThuc) + " | Ngày " + fmtDateVN(payload.ngay) + "<br>" +
+            "<b>Số lượng người:</b> " + esc(payload.soNguoi) + "<br>" +
             "<b>Người đăng ký:</b> " + esc(payload.hoTen) + " (" + esc(payload.donVi) + ") — " + esc(payload.sdt) + "<br>" +
             "<b>Nội dung đăng ký:</b> " + esc(payload.noiDungDangKy) + "<br>" +
             "<b>Yêu cầu:</b> " + esc(payload.yeuCau.join(", ")) + (payload.ghiChu ? ("<br><b>Ghi chú:</b> " + esc(payload.ghiChu)) : "");
