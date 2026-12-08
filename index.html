@@ -236,6 +236,11 @@
         </div>
 
         <div class="field">
+          <label class="field-label" for="noiDungDangKy">Nội dung đăng ký <span class="req">*</span></label>
+          <input type="text" id="noiDungDangKy" placeholder="VD: Họp giao ban Khoa, Tập huấn chuyên môn, Sửa chữa điện..." required>
+        </div>
+
+        <div class="field">
           <label class="field-label">Yêu cầu (nước uống, hậu cần, kỹ thuật)</label>
           <div class="checks" id="yeuCauChecks">
             <label class="check-item"><input type="checkbox" value="Nước uống đóng chai"> <span>Nước uống đóng chai</span></label>
@@ -567,8 +572,15 @@
         const khuVuc = document.getElementById("khuVuc").value;
         const phongCuThe = document.getElementById("phongCuTheThem").value.trim();
         const lyDo = document.getElementById("lyDo").value;
+        const noiDungDangKy = document.getElementById("noiDungDangKy").value.trim();
         const ghiChu = document.getElementById("ghiChu").value.trim();
 
+        if (!noiDungDangKy) {
+          errBox.textContent = "Vui lòng nhập Nội dung đăng ký.";
+          errBox.classList.remove("hidden");
+          document.getElementById("noiDungDangKy").focus();
+          return;
+        }
         if (lyDo === "Khác" && !ghiChu) {
           errBox.textContent = "Khi chọn Lý do khác, vui lòng ghi rõ lý do vào ô Ghi chú thêm / Yêu cầu cụ thể.";
           errBox.classList.remove("hidden");
@@ -588,6 +600,7 @@
           gioBatDau: t.bd,
           gioKetThuc: t.kt,
           lyDo: lyDo,
+          noiDungDangKy: noiDungDangKy,
           yeuCau: yeuCauChecked,
           ghiChu: ghiChu,
           xacNhanBaoTruc: document.getElementById("xacNhanBaoTruc").checked
@@ -638,7 +651,8 @@
             "<b>Địa điểm:</b> " + esc(payload.khuVuc) + (payload.phongCuTheThem ? (" — Phòng: " + esc(payload.phongCuTheThem)) : "") + "<br>" +
             "<b>Thời gian:</b> " + esc(payload.gioBatDau) + " – " + esc(payload.gioKetThuc) + " | Ngày " + fmtDateVN(payload.ngay) + "<br>" +
             "<b>Người đăng ký:</b> " + esc(payload.hoTen) + " (" + esc(payload.donVi) + ") — " + esc(payload.sdt) + "<br>" +
-            "<b>Lý do:</b> " + esc(payload.lyDo) + (payload.ghiChu ? ("<br><b>Ghi chú:</b> " + esc(payload.ghiChu)) : "");
+            "<b>Lý do:</b> " + esc(payload.lyDo) + "<br>" +
+            "<b>Nội dung đăng ký:</b> " + esc(payload.noiDungDangKy) + (payload.ghiChu ? ("<br><b>Ghi chú:</b> " + esc(payload.ghiChu)) : "");
         } catch (err) {
           btn.disabled = false;
           btn.textContent = "Gửi đăng ký phòng";
