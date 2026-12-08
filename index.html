@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Đăng ký phòng họp, hội trường &amp; Tòa nhà Lạc Hồng — Trường PRD</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px 10px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1a2433;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(15, 35, 65, 0.09);
+      overflow: hidden;
+    }
+    .header {
+      background: #164e87;
+      color: #ffffff;
+      padding: 18px 18px 16px;
+      text-align: center;
+    }
+    .header .org {
+      font-size: 11.5px;
+      letter-spacing: 0.4px;
+      opacity: 0.92;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .header h1 {
+      margin: 5px 0 4px;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+    .header .sub { font-size: 12.5px; opacity: 0.9; margin: 0; }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #e9eff6;
+      border-bottom: 1.5px solid #d2dfec;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #425466;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #164e87;
+      border-bottom-color: #164e87;
+    }
+    .tab-panel { display: none; padding: 16px 18px 22px; }
+    .tab-panel.active { display: block; }
+
+    .notice-top {
+      background: #fff8e6;
+      border-bottom: 1px solid #f0dca0;
+      padding: 9px 16px;
+      font-size: 12.8px;
+      color: #6b4c00;
+    }
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #164e87;
+      text-transform: uppercase;
+      border-bottom: 1.5px solid #e1e8f0;
+      padding-bottom: 5px;
+      margin: 18px 0 11px;
+    }
+    .section-title:first-child { margin-top: 2px; }
+    .field { margin-bottom: 13px; }
+    label.field-label {
+      display: block;
+      font-size: 13.8px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #1f2d3d;
+    }
+    .req { color: #d93025; }
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 11px;
+      font-size: 15px;
+      border: 1.5px solid #cfd8e3;
+      border-radius: 8px;
+      background: #fff;
+      color: #1a2433;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #164e87;
+      box-shadow: 0 0 0 3px rgba(22, 78, 135, 0.12);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+    @media (max-width: 480px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .time-box { display: flex; align-items: center; gap: 6px; }
+    .time-box select { flex: 1; text-align: center; padding: 10px 6px; font-weight: 600; }
+    .time-sep { font-weight: 700; font-size: 17px; color: #4a5568; }
+
+    .status-panel {
+      margin: 10px 0 13px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      border: 1.5px solid #d5e2f0;
+      background: #f7fafd;
+    }
+    .status-panel.ok { background: #edf9f0; border-color: #9ad8a8; color: #155724; }
+    .status-panel.error { background: #fdeeee; border-color: #f1a6a6; color: #9b1c1c; }
+    .status-panel.warn { background: #fff8e6; border-color: #f0d080; color: #7a5200; }
+
+    .booked-list { margin: 7px 0 0; padding-left: 18px; font-size: 13px; }
+    .booked-list li { margin-bottom: 4px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .badge-wait { background: #fff0c2; color: #8a5a00; }
+    .badge-ok { background: #d4f4dd; color: #135c2a; }
+    .badge-no { background: #fad4d4; color: #9b1c1c; }
+    .badge-done { background: #e2e8f0; color: #334155; }
+
+    .suggest-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip-btn {
+      border: 1px solid #164e87;
+      background: #fff;
+      color: #164e87;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: #164e87; color: #fff; }
+
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+    @media (max-width: 500px) { .checks { grid-template-columns: 1fr; } }
+    .check-item { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; cursor: pointer; }
+    .check-item input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+
+    .confirm-box {
+      background: #f8f9fb;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 11px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 11px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn-primary { background: #164e87; color: #fff; }
+    .btn-primary:disabled { background: #9fb3c8; cursor: not-allowed; }
+    .btn-success { background: #198754; color: #fff; }
+    .btn-danger { background: #dc3545; color: #fff; }
+    .btn-outline { background: #fff; color: #164e87; border: 1.5px solid #164e87; }
+    .btn-gray { background: #475569; color: #fff; }
+    .btn-block { width: 100%; }
+
+    .card {
+      border: 1.5px solid #d8e2ee;
+      border-radius: 10px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .card.highlight { border-color: #164e87; box-shadow: 0 0 0 3px rgba(22, 78, 135, 0.14); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .card-title { font-weight: 700; font-size: 15px; color: #164e87; }
+    .card-meta { font-size: 13.3px; color: #334155; }
+    .card-meta div { margin-bottom: 3px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .card-actions .btn { padding: 8px 12px; font-size: 13.3px; }
+
+    .quick-dates { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .quick-dates .btn { padding: 7px 12px; font-size: 13px; }
+
+    .result-screen { display: none; text-align: center; padding: 14px 4px; }
+    .result-card {
+      text-align: left;
+      background: #f7fafd;
+      border: 1px solid #d5e2f0;
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    .hint { font-size: 12.5px; color: #5c6b7a; margin-top: 4px; }
+    .hidden { display: none !important; }
+    .divider { border: 0; border-top: 1.5px dashed #d5e0ec; margin: 18px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="org">Trường Chính sách công và Phát triển nông thôn — Phòng TCHC</div>
+      <h1>ĐĂNG KÝ PHÒNG HỌP, HỘI TRƯỜNG &amp; TÒA NHÀ LẠC HỒNG</h1>
+      <p class="sub">Kính gửi: Toàn thể viên chức, người lao động của Trường</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabBtnBook" onclick="switchTab('book')">Đăng ký phòng</button>
+      <button type="button" class="tab-btn" id="tabBtnOverview" onclick="switchTab('overview')">Lịch toàn Trường</button>
+      <button type="button" class="tab-btn" id="tabBtnManage" onclick="switchTab('manage')">Tra cứu &amp; Duyệt</button>
+    </div>
+
+    <div class="notice-top">
+      <b>Lưu ý:</b> Tự động chặn trùng lịch &amp; đặt trước tối đa <b>30 ngày</b>. Đơn gửi sẽ ở trạng thái <b>Chờ Phòng TCHC duyệt</b>. Khi họp/sử dụng xong, vui lòng <b>báo lại nhóm trực Phòng TCHC</b>.
+    </div>
+
+    <!-- ==================== TAB 1: ĐĂNG KÝ PHÒNG ==================== -->
+    <div id="panelBook" class="tab-panel active">
+      <form id="bookingForm" novalidate>
+        <div class="section-title">1. Thông tin người đăng ký</div>
+
+        <div class="field">
+          <label class="field-label" for="hoTen">Họ và tên <span class="req">*</span></label>
+          <input type="text" id="hoTen" placeholder="Ví dụ: Nguyễn Văn A" required>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="donVi">Đơn vị <span class="req">*</span></label>
+            <select id="donVi" required>
+              <option value="">-- Chọn Phòng / Khoa / Trung tâm --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sdt">SĐT / Zalo liên hệ (10 số) <span class="req">*</span></label>
+            <input type="tel" id="sdt" inputmode="numeric" placeholder="09xxxxxxxx" required>
+            <div class="hint" id="sdtHint"></div>
+          </div>
+        </div>
+
+        <div class="section-title">2. Địa điểm &amp; Thời gian (tự kiểm tra trùng lịch)</div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="khuVuc">Địa điểm / Khu vực <span class="req">*</span></label>
+            <select id="khuVuc" required>
+              <option value="">-- Đang tải dữ liệu... --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="phong">Phòng đăng ký <span class="req">*</span></label>
+            <select id="phong" required>
+              <option value="">-- Chọn phòng cụ thể --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field hidden" id="wrapPhongChiTiet">
+          <label class="field-label" for="phongCuTheThem">Ghi rõ phòng cụ thể tại Tòa nhà Lạc Hồng (nếu có)</label>
+          <input type="text" id="phongCuTheThem" placeholder="Ví dụ: T2.1.1, T3.2.2, thang máy, tầng 4...">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="ngay">Ngày sử dụng <span class="req">*</span></label>
+            <input type="date" id="ngay" required>
+            <div class="hint" id="ngayHint">Chỉ đặt từ hôm nay đến tối đa 30 ngày tới.</div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="soNguoi">Số lượng người tham gia <span class="req">*</span></label>
+            <input type="number" id="soNguoi" min="1" max="500" placeholder="Ví dụ: 15" required>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label">Giờ bắt đầu <span class="req">*</span></label>
+            <div class="time-box">
+              <select id="gioBD" aria-label="Giờ bắt đầu"></select>
+              <span class="time-sep">:</span>
+              <select id="phutBD" aria-label="Phút bắt đầu"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Giờ kết thúc (dự kiến) <span class="req">*</span></label>
+            <div class="time-box">
+              <select id="gioKT" aria-label="Giờ kết thúc"></select>
+              <span class="time-sep">:</span>
+              <select id="phutKT" aria-label="Phút kết thúc"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="statusPanel" class="status-panel">Đang tải lịch phòng...</div>
+        <div id="capacityPanel" class="status-panel warn hidden"></div>
+
+        <div class="section-title">3. Lý do &amp; Yêu cầu hậu cần, kỹ thuật</div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="lyDo">Lý do sử dụng <span class="req">*</span></label>
+            <select id="lyDo" required>
+              <option value="Họp / Hội nghị">Họp / Hội nghị</option>
+              <option value="Lớp học">Lớp học</option>
+              <option value="Sửa chữa / Bảo trì">Sửa chữa / Bảo trì</option>
+              <option value="Phòng thể dục">Phòng thể dục</option>
+              <option value="Khác">Lý do khác (ghi ở Ghi chú)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="noiDungNgan">Nội dung ngắn (không bắt buộc)</label>
+            <input type="text" id="noiDungNgan" placeholder="VD: Họp giao ban Khoa, sửa máy lạnh...">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Yêu cầu (nước uống, hậu cần, kỹ thuật)</label>
+          <div class="checks" id="yeuCauChecks">
+            <label class="check-item"><input type="checkbox" value="Nước uống đóng chai"> <span>Nước uống đóng chai</span></label>
+            <label class="check-item"><input type="checkbox" value="Nước bình / Ly"> <span>Nước bình / Ly</span></label>
+            <label class="check-item"><input type="checkbox" value="Máy chiếu / Màn chiếu"> <span>Máy chiếu / Màn chiếu</span></label>
+            <label class="check-item"><input type="checkbox" value="Micro / Âm thanh"> <span>Micro / Âm thanh</span></label>
+            <label class="check-item"><input type="checkbox" value="Họp trực tuyến (Zoom / Meet)"> <span>Họp trực tuyến (Zoom/Meet)</span></label>
+            <label class="check-item"><input type="checkbox" value="Mở máy lạnh trước"> <span>Mở máy lạnh trước</span></label>
+            <label class="check-item"><input type="checkbox" value="Mở khóa cửa / Thang máy Lạc Hồng"> <span>Mở cửa / Thang máy Lạc Hồng</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="ghiChu">Ghi chú thêm / Yêu cầu cụ thể</label>
+          <textarea id="ghiChu" placeholder="Ghi rõ số lượng chai nước, cách sắp xếp bàn ghế, tên đơn vị sửa chữa..."></textarea>
+        </div>
+
+        <div class="confirm-box">
+          <label class="check-item">
+            <input type="checkbox" id="xacNhanBaoTruc" required>
+            <span><b>Tôi xác nhận:</b> Khi họp / sử dụng xong sẽ báo lại nhóm trực Phòng TCHC để kiểm tra, tắt thiết bị điện và khóa phòng. <span class="req">*</span></span>
+          </label>
+        </div>
+
+        <div id="submitError" class="status-panel error hidden"></div>
+
+        <button type="submit" id="btnSubmit" class="btn btn-primary btn-block" style="margin-top: 14px; font-size: 16px;">Gửi yêu cầu đăng ký phòng</button>
+      </form>
+
+      <div id="resultScreen" class="result-screen">
+        <div style="font-size: 40px;">📩</div>
+        <h2 style="margin: 6px 0 4px; color: #164e87;">ĐÃ GỬI ĐƠN — CHỜ PHÒNG TCHC DUYỆT!</h2>
+        <p style="margin: 0; font-size: 13.8px; color: #475569;">Khung giờ đã được tạm giữ và gửi ngay tới nhóm trực Phòng TCHC để duyệt.</p>
+        <div id="resultSummary" class="result-card"></div>
+        <div class="status-panel warn" style="text-align: left;">
+          <b>NHẮC LẠI:</b> Khi họp / sử dụng xong, Thầy/Cô, Anh/Chị vui lòng báo lại nhóm trực Phòng TCHC để kiểm tra, tắt thiết bị điện và khóa phòng. Anh/Chị có thể xem kết quả duyệt tại tab <b>Tra cứu &amp; Duyệt</b>.
+        </div>
+        <button type="button" class="btn btn-outline" onclick="taoDonMoi()">+ Đăng ký thêm phòng khác</button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: LỊCH TOÀN TRƯỜNG ==================== -->
+    <div id="panelOverview" class="tab-panel">
+      <div class="section-title">Xem nhanh lịch trống toàn Trường theo ngày</div>
+      <div class="quick-dates">
+        <button type="button" class="btn btn-outline" onclick="setOverviewOffset(0)">Hôm nay</button>
+        <button type="button" class="btn btn-outline" onclick="setOverviewOffset(1)">Ngày mai</button>
+        <button type="button" class="btn btn-outline" onclick="setOverviewOffset(2)">Ngày kia</button>
+      </div>
+      <div class="row-2" style="margin-bottom: 12px;">
+        <div class="field" style="margin-bottom: 0;">
+          <label class="field-label" for="overviewNgay">Chọn ngày xem</label>
+          <input type="date" id="overviewNgay">
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label class="field-label" for="overviewKhuVuc">Lọc theo khu vực</label>
+          <select id="overviewKhuVuc">
+            <option value="">Tất cả khu vực</option>
+          </select>
+        </div>
+      </div>
+      <div id="overviewBody" class="status-panel">Đang tải lịch toàn Trường...</div>
+    </div>
+
+    <!-- ==================== TAB 3: TRA CỨU & DUYỆT ĐƠN ==================== -->
+    <div id="panelManage" class="tab-panel">
+      <!-- Phần 3A: Dành cho người duyệt Phòng TCHC (tự nổi lên trên nếu mở từ link ?duyet=...) -->
+      <div id="adminSection">
+        <div class="section-title">Duyệt đơn nhanh (Dành cho cán bộ Phòng TCHC)</div>
+        <div id="adminLoginBox" class="card">
+          <div class="row-2">
+            <div class="field" style="margin-bottom: 8px;">
+              <label class="field-label" for="approverName">Tên người duyệt</label>
+              <input type="text" id="approverName" placeholder="VD: Chị Lan - P.TCHC">
+            </div>
+            <div class="field" style="margin-bottom: 8px;">
+              <label class="field-label" for="approverPin">Mã PIN duyệt</label>
+              <input type="password" id="approverPin" inputmode="numeric" placeholder="Nhập mã PIN Phòng TCHC">
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="loadPendingApprovals()">Mở danh sách chờ duyệt</button>
+          <span class="hint" style="margin-left: 8px;">(Chỉ cần nhập 1 lần, máy tự nhớ cho lần sau)</span>
+          <div id="adminAuthErr" class="status-panel error hidden" style="margin-top: 10px;"></div>
+        </div>
+
+        <div id="adminQueueBox" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+            <span id="adminWelcome" style="font-size:13.5px; font-weight:600; color:#164e87;"></span>
+            <div>
+              <button type="button" class="btn btn-outline" style="padding:6px 11px; font-size:12.8px;" onclick="loadPendingApprovals()">Tải lại</button>
+              <button type="button" class="btn btn-gray" style="padding:6px 11px; font-size:12.8px;" onclick="logoutApprover()">Đổi người/PIN</button>
+            </div>
+          </div>
+          <div id="adminActionFeedback" class="status-panel ok hidden"></div>
+          <div id="adminCards"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Phần 3B: Dành cho Thầy/Cô tra cứu trạng thái đơn -->
+      <div id="lookupSection">
+        <div class="section-title">Tra cứu trạng thái đơn của Thầy/Cô</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="lookupQuery" placeholder="Nhập SĐT (10 số) hoặc Mã đơn DK-...">
+          <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="runLookup()">Tra cứu</button>
+        </div>
+        <div id="lookupResults" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Link API nền Google Apps Script (chạy ẩn danh không gửi cookie Gmail -> KHÔNG BAO GIỜ lỗi 404 đa tài khoản!)
+    const API_URL = "https://script.google.com/macros/s/AKfycbx78kp7vS0SHYiOiGNq-SXPE0biJb98i9-1vGY3woKFIAQSJtxbWCbBVkb2ec4QH9wP_Q/exec";
+
+    let allRooms = [];
+    let currentDayBookings = [];
+    let overviewBookings = [];
+    let serverToday = "";
+    let serverMaxDate = "";
+    let isConflictNow = false;
+    let userTouchedEndTime = false;
+    let lastSubmitFingerprint = "";
+    let lastSubmitAt = 0;
+    let pendingHighlightId = "";
+
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function fmtDateVN(iso) {
+      if (!iso) return "";
+      const p = String(iso).split("-");
+      return p.length === 3 ? (p[2] + "/" + p[1] + "/" + p[0]) : iso;
+    }
+    function cleanPhone(raw) {
+      let s = String(raw || "").replace(/[\s.\-()]/g, "");
+      if (s.startsWith("+84")) s = "0" + s.slice(3);
+      else if (s.startsWith("84") && s.length >= 11) s = "0" + s.slice(2);
+      return s;
+    }
+    function isValidVNPhone(s) {
+      return /^0[35789]\d{8}$/.test(s) || /^02\d{8,9}$/.test(s);
+    }
+    function statusBadge(st) {
+      const s = String(st || "Chờ duyệt").trim();
+      if (s === "Đã duyệt") return '<span class="badge badge-ok">Đã duyệt</span>';
+      if (s === "Từ chối" || s === "Đã hủy") return '<span class="badge badge-no">' + esc(s) + '</span>';
+      if (s === "Đã kết thúc") return '<span class="badge badge-done">Đã kết thúc</span>';
+      return '<span class="badge badge-wait">' + esc(s) + '</span>';
+    }
+
+    async function apiGet(params) {
+      const qs = new URLSearchParams(params).toString();
+      const resp = await fetch(API_URL + "?" + qs, { method: "GET", credentials: "omit", redirect: "follow" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return await resp.json();
+    }
+
+    async function apiPost(payload) {
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        credentials: "omit",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return await resp.json();
+    }
+
+    function switchTab(name) {
+      ["book", "overview", "manage"].forEach(function (t) {
+        document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === name);
+        document.getElementById("panel" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === name);
+      });
+      if (name === "overview") loadOverviewSchedule();
+    }
+
+    // ===== TAB 1: TIME PICKERS & VALIDATION =====
+    function initTimePickers() {
+      const gioBD = document.getElementById("gioBD");
+      const gioKT = document.getElementById("gioKT");
+      const phutBD = document.getElementById("phutBD");
+      const phutKT = document.getElementById("phutKT");
+
+      for (let h = 6; h <= 21; h++) gioBD.add(new Option(pad2(h) + " giờ", pad2(h)));
+      for (let h = 7; h <= 22; h++) gioKT.add(new Option(pad2(h) + " giờ", pad2(h)));
+      for (let m = 0; m < 60; m += 5) {
+        const s = pad2(m);
+        phutBD.add(new Option(s + " phút", s));
+        phutKT.add(new Option(s + " phút", s));
+      }
+
+      // Mặc định thông minh: nếu giờ hiện tại muộn hơn 08:30 thì đặt mặc định khung tiếp theo gần nhất
+      const now = new Date();
+      let defH = now.getHours();
+      let defM = Math.ceil(now.getMinutes() / 5) * 5;
+      if (defM >= 60) { defH += 1; defM = 0; }
+      if (defH < 8 || defH > 20) { defH = 8; defM = 30; }
+      gioBD.value = pad2(Math.min(21, Math.max(6, defH)));
+      phutBD.value = pad2(defM);
+      gioKT.value = pad2(Math.min(22, parseInt(gioBD.value, 10) + 2));
+      phutKT.value = phutBD.value;
+
+      gioBD.addEventListener("change", function () {
+        if (!userTouchedEndTime) {
+          gioKT.value = pad2(Math.min(22, parseInt(gioBD.value, 10) + 2));
+          phutKT.value = phutBD.value;
+        }
+        evaluateAvailability();
+      });
+      phutBD.addEventListener("change", function () {
+        if (!userTouchedEndTime) phutKT.value = phutBD.value;
+        evaluateAvailability();
+      });
+      gioKT.addEventListener("change", function () { userTouchedEndTime = true; evaluateAvailability(); });
+      phutKT.addEventListener("change", function () { userTouchedEndTime = true; evaluateAvailability(); });
+    }
+
+    function getSelectedTimes() {
+      const h1 = parseInt(document.getElementById("gioBD").value, 10);
+      const m1 = parseInt(document.getElementById("phutBD").value, 10);
+      const h2 = parseInt(document.getElementById("gioKT").value, 10);
+      const m2 = parseInt(document.getElementById("phutKT").value, 10);
+      return {
+        bd: pad2(h1) + ":" + pad2(m1),
+        kt: pad2(h2) + ":" + pad2(m2),
+        sMin: h1 * 60 + m1,
+        eMin: h2 * 60 + m2
+      };
+    }
+
+    function populateKhuVuc() {
+      const sel = document.getElementById("khuVuc");
+      const ovSel = document.getElementById("overviewKhuVuc");
+      sel.innerHTML = "";
+      ovSel.innerHTML = '<option value="">Tất cả khu vực</option>';
+      const seen = {};
+      allRooms.forEach(function (r) {
+        if (!seen[r.khuVuc]) {
+          seen[r.khuVuc] = true;
+          sel.add(new Option(r.khuVuc, r.khuVuc));
+          ovSel.add(new Option(r.khuVuc, r.khuVuc));
+        }
+      });
+      populatePhongByKhuVuc();
+    }
+
+    function populatePhongByKhuVuc(targetRoomName) {
+      const kv = document.getElementById("khuVuc").value;
+      const sel = document.getElementById("phong");
+      sel.innerHTML = "";
+      allRooms.filter(function (r) { return r.khuVuc === kv; }).forEach(function (r) {
+        const label = r.sucChua > 0 ? (r.tenPhong + " (tối đa ~" + r.sucChua + " người)") : r.tenPhong;
+        sel.add(new Option(label, r.tenPhong));
+      });
+      if (targetRoomName) sel.value = targetRoomName;
+
+      const wrap = document.getElementById("wrapPhongChiTiet");
+      if (kv === "Tòa nhà Lạc Hồng") wrap.classList.remove("hidden");
+      else {
+        wrap.classList.add("hidden");
+        document.getElementById("phongCuTheThem").value = "";
+      }
+      evaluateAvailability();
+    }
+
+    function chonNhanhPhong(roomName, dateIso) {
+      const info = allRooms.find(function (r) { return r.tenPhong === roomName; });
+      if (!info) return;
+      switchTab("book");
+      if (dateIso && document.getElementById("ngay").value !== dateIso) {
+        document.getElementById("ngay").value = dateIso;
+        loadDaySchedule();
+      }
+      document.getElementById("khuVuc").value = info.khuVuc;
+      populatePhongByKhuVuc(roomName);
+    }
+
+    function checkCapacityWarning() {
+      const capPanel = document.getElementById("capacityPanel");
+      const phong = document.getElementById("phong").value;
+      const soNguoi = parseInt(document.getElementById("soNguoi").value, 10);
+      const t = getSelectedTimes();
+      const info = allRooms.find(function (r) { return r.tenPhong === phong; });
+
+      if (!info || !info.sucChua || isNaN(soNguoi) || soNguoi <= info.sucChua) {
+        capPanel.classList.add("hidden");
+        return;
+      }
+
+      const busyMap = {};
+      currentDayBookings.forEach(function (b) {
+        if (b.startMin < t.eMin && t.sMin < b.endMin) busyMap[b.phong] = true;
+      });
+      const largerFree = allRooms.filter(function (r) {
+        return r.sucChua >= soNguoi && (!r.chanTrung || !busyMap[r.tenPhong]);
+      }).slice(0, 5);
+
+      let suggest = "";
+      if (largerFree.length) {
+        suggest = "<div class='suggest-chips'>" + largerFree.map(function (r) {
+          return "<button type='button' class='chip-btn' onclick=\"chonNhanhPhong('" + r.tenPhong.replace(/'/g, "\\'") + "')\">" + esc(r.tenPhong) + " (" + r.sucChua + " chỗ)</button>";
+        }).join("") + "</div>";
+      }
+      capPanel.innerHTML =
+        "<b>Cảnh báo sức chứa:</b> Bạn nhập <b>" + soNguoi + " người</b>, vượt sức chứa dự kiến của <b>" + esc(phong) + " (" + info.sucChua + " người)</b>." +
+        (suggest ? "<div style='margin-top:6px'>Gợi ý phòng đủ chỗ đang trống:</div>" + suggest : "");
+      capPanel.classList.remove("hidden");
+    }
+
+    function evaluateAvailability() {
+      const panel = document.getElementById("statusPanel");
+      const btn = document.getElementById("btnSubmit");
+      const phong = document.getElementById("phong").value;
+      const ngay = document.getElementById("ngay").value;
+      const t = getSelectedTimes();
+
+      isConflictNow = false;
+      checkCapacityWarning();
+
+      if (!phong || !ngay) {
+        panel.className = "status-panel";
+        panel.innerHTML = "Chọn <b>Phòng</b> và <b>Ngày sử dụng</b> để kiểm tra lịch trống.";
+        btn.disabled = false;
+        return;
+      }
+
+      if (serverToday && ngay < serverToday) {
+        isConflictNow = true;
+        panel.className = "status-panel error";
+        panel.innerHTML = "<b>Không thể chọn ngày quá khứ:</b> Vui lòng chọn từ hôm nay (" + fmtDateVN(serverToday) + ") trở đi.";
+        btn.disabled = true;
+        return;
+      }
+      if (serverMaxDate && ngay > serverMaxDate) {
+        isConflictNow = true;
+        panel.className = "status-panel error";
+        panel.innerHTML = "<b>Quá hạn đặt trước:</b> Chỉ cho phép đặt giữ chỗ trước tối đa <b>30 ngày</b> (đến " + fmtDateVN(serverMaxDate) + ").";
+        btn.disabled = true;
+        return;
+      }
+      if (t.eMin <= t.sMin) {
+        isConflictNow = true;
+        panel.className = "status-panel error";
+        panel.innerHTML = "<b>Lỗi khung giờ:</b> Giờ kết thúc (" + t.kt + ") phải lớn hơn Giờ bắt đầu (" + t.bd + ").";
+        btn.disabled = true;
+        return;
+      }
+      if (serverToday && ngay === serverToday) {
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        if (t.sMin < nowMin) {
+          isConflictNow = true;
+          panel.className = "status-panel error";
+          panel.innerHTML = "<b>Khung giờ đã qua:</b> Hiện tại là <b>" + pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + "</b>, vui lòng chọn Giờ bắt đầu muộn hơn.";
+          btn.disabled = true;
+          return;
+        }
+      }
+
+      const phongInfo = allRooms.find(function (r) { return r.tenPhong === phong; });
+      const chanTrung = phongInfo ? phongInfo.chanTrung : true;
+      const roomBookings = currentDayBookings.filter(function (b) { return b.phong === phong; });
+
+      const bookedHtml = roomBookings.length
+        ? ("<div style='margin-top:6px'><b>Lịch của " + esc(phong) + " ngày " + fmtDateVN(ngay) + ":</b><ul class='booked-list'>" +
+           roomBookings.map(function (b) {
+             return "<li><b>" + esc(b.gioBatDau) + " – " + esc(b.gioKetThuc) + "</b> " + statusBadge(b.trangThai) + ": " + esc(b.donVi) + " (" + esc(b.lyDo) + ")</li>";
+           }).join("") + "</ul></div>")
+        : "";
+
+      if (!chanTrung) {
+        panel.className = "status-panel ok";
+        panel.innerHTML = "<b>Có thể gửi yêu cầu:</b> Mục <b>" + esc(phong) + "</b> cho phép gửi linh hoạt (Phòng TCHC sẽ duyệt và xếp phòng cụ thể)." + bookedHtml;
+        btn.disabled = false;
+        return;
+      }
+
+      const conflict = roomBookings.find(function (b) {
+        return b.startMin < t.eMin && t.sMin < b.endMin;
+      });
+
+      if (conflict) {
+        isConflictNow = true;
+        btn.disabled = true;
+
+        const busyMap = {};
+        currentDayBookings.forEach(function (b) {
+          if (b.startMin < t.eMin && t.sMin < b.endMin) busyMap[b.phong] = true;
+        });
+        const soNguoi = parseInt(document.getElementById("soNguoi").value, 10) || 0;
+        const freeRooms = allRooms
+          .filter(function (r) { return r.chanTrung && !busyMap[r.tenPhong]; })
+          .sort(function (a, b) {
+            const aFit = (a.sucChua >= soNguoi) ? 0 : 1;
+            const bFit = (b.sucChua >= soNguoi) ? 0 : 1;
+            return aFit - bFit;
+          })
+          .slice(0, 6);
+
+        let chipsHtml = "";
+        if (freeRooms.length) {
+          chipsHtml = "<div style='margin-top:8px'><b>Phòng đang trống khung " + t.bd + "–" + t.kt + " (bấm để đổi nhanh):</b><div class='suggest-chips'>" +
+            freeRooms.map(function (r) {
+              return "<button type='button' class='chip-btn' onclick=\"chonNhanhPhong('" + r.tenPhong.replace(/'/g, "\\'") + "')\">" + esc(r.tenPhong) + "</button>";
+            }).join("") + "</div></div>";
+        }
+
+        panel.className = "status-panel error";
+        panel.innerHTML =
+          "<b>TRÙNG LỊCH " + esc(phong.toUpperCase()) + "!</b><br>" +
+          "Khung <b>" + t.bd + " – " + t.kt + "</b> trùng với lịch <b>" + esc(conflict.gioBatDau) + " – " + esc(conflict.gioKetThuc) + "</b> (" + esc(conflict.donVi) + " — " + esc(conflict.trangThai) + ")." +
+          bookedHtml + chipsHtml;
+      } else {
+        panel.className = "status-panel ok";
+        panel.innerHTML =
+          "<b>Phòng đang trống!</b> Bạn có thể gửi yêu cầu đặt <b>" + esc(phong) + "</b> khung <b>" + t.bd + " – " + t.kt + "</b>." +
+          bookedHtml;
+        btn.disabled = false;
+      }
+    }
+
+    async function loadDaySchedule() {
+      const ngay = document.getElementById("ngay").value;
+      if (!ngay) return;
+      const panel = document.getElementById("statusPanel");
+      panel.className = "status-panel";
+      panel.innerHTML = "Đang kiểm tra lịch phòng ngày " + fmtDateVN(ngay) + "...";
+      try {
+        const res = await apiGet({ action: "schedule", ngay: ngay });
+        currentDayBookings = (res && res.lichTrongNgay) ? res.lichTrongNgay : [];
+        evaluateAvailability();
+      } catch (err) {
+        panel.className = "status-panel warn";
+        panel.innerHTML = "Tạm thời chưa tải được lịch (" + esc(err.message) + "). Hệ thống vẫn kiểm tra trùng khi bấm Gửi.";
+      }
+    }
+
+    function taoDonMoi() {
+      document.getElementById("resultScreen").style.display = "none";
+      document.getElementById("bookingForm").style.display = "block";
+      document.getElementById("submitError").classList.add("hidden");
+      document.getElementById("xacNhanBaoTruc").checked = false;
+      loadDaySchedule();
+    }
+
+    // ===== TAB 2: LỊCH TOÀN TRƯỜNG =====
+    function setOverviewOffset(days) {
+      const base = serverToday ? new Date(serverToday + "T00:00:00") : new Date();
+      base.setDate(base.getDate() + days);
+      const iso = base.getFullYear() + "-" + pad2(base.getMonth() + 1) + "-" + pad2(base.getDate());
+      document.getElementById("overviewNgay").value = iso;
+      loadOverviewSchedule();
+    }
+
+    async function loadOverviewSchedule() {
+      const ngay = document.getElementById("overviewNgay").value || serverToday;
+      const body = document.getElementById("overviewBody");
+      body.className = "status-panel";
+      body.innerHTML = "Đang tải lịch toàn Trường ngày " + fmtDateVN(ngay) + "...";
+      try {
+        const res = await apiGet({ action: "schedule", ngay: ngay });
+        overviewBookings = (res && res.lichTrongNgay) ? res.lichTrongNgay : [];
+        renderOverview();
+      } catch (err) {
+        body.className = "status-panel error";
+        body.innerHTML = "Không tải được lịch: " + esc(err.message);
+      }
+    }
+
+    function renderOverview() {
+      const body = document.getElementById("overviewBody");
+      const ngay = document.getElementById("overviewNgay").value;
+      const kvFilter = document.getElementById("overviewKhuVuc").value;
+
+      const rooms = allRooms.filter(function (r) {
+        return r.chanTrung && (!kvFilter || r.khuVuc === kvFilter);
+      });
+
+      const byRoom = {};
+      overviewBookings.forEach(function (b) {
+        if (!byRoom[b.phong]) byRoom[b.phong] = [];
+        byRoom[b.phong].push(b);
+      });
+
+      const busyRooms = rooms.filter(function (r) { return byRoom[r.tenPhong] && byRoom[r.tenPhong].length > 0; });
+      const freeRooms = rooms.filter(function (r) { return !byRoom[r.tenPhong] || byRoom[r.tenPhong].length === 0; });
+
+      let html = "<div style='margin-bottom:10px'><b>Tổng quan ngày " + fmtDateVN(ngay) + ":</b> " +
+        "<span class='badge badge-wait'>" + busyRooms.length + " phòng có lịch</span> " +
+        "<span class='badge badge-ok'>" + freeRooms.length + " phòng trống cả ngày</span></div>";
+
+      if (busyRooms.length) {
+        html += "<div style='font-weight:700; color:#164e87; margin:10px 0 6px;'>Phòng đã có lịch (Chờ duyệt / Đã duyệt):</div>";
+        busyRooms.forEach(function (r) {
+          const list = byRoom[r.tenPhong];
+          html += "<div class='card' style='margin-bottom:8px; padding:10px 12px;'>" +
+            "<div class='card-head'><span class='card-title'>" + esc(r.tenPhong) + (r.sucChua ? (" <small style='font-weight:400;color:#64748b'>(" + r.sucChua + " chỗ)</small>") : "") + "</span>" +
+            "<button type='button' class='chip-btn' onclick=\"chonNhanhPhong('" + r.tenPhong.replace(/'/g, "\\'") + "', '" + esc(ngay) + "')\">Đặt khung khác</button></div>" +
+            "<ul class='booked-list' style='margin-top:4px'>" +
+            list.map(function (b) {
+              return "<li><b>" + esc(b.gioBatDau) + " – " + esc(b.gioKetThuc) + "</b> " + statusBadge(b.trangThai) + " — " + esc(b.donVi) + " (" + esc(b.lyDo) + ")</li>";
+            }).join("") +
+            "</ul></div>";
+        });
+      }
+
+      if (freeRooms.length) {
+        html += "<div style='font-weight:700; color:#155724; margin:12px 0 6px;'>Phòng trống cả ngày (bấm để đặt ngay):</div>" +
+          "<div class='suggest-chips'>" +
+          freeRooms.map(function (r) {
+            return "<button type='button' class='chip-btn' onclick=\"chonNhanhPhong('" + r.tenPhong.replace(/'/g, "\\'") + "', '" + esc(ngay) + "')\">" +
+              esc(r.tenPhong) + (r.sucChua ? (" (" + r.sucChua + ")") : "") + "</button>";
+          }).join("") + "</div>";
+      }
+
+      body.className = "";
+      body.innerHTML = html;
+    }
+
+    // ===== TAB 3: TRA CỨU & DUYỆT ĐƠN =====
+    async function runLookup() {
+      const q = document.getElementById("lookupQuery").value.trim();
+      const box = document.getElementById("lookupResults");
+      if (!q || q.length < 4) {
+        box.innerHTML = '<div class="status-panel warn">Vui lòng nhập SĐT (10 số) hoặc Mã đơn (VD: DK-2026...).</div>';
+        return;
+      }
+      box.innerHTML = '<div class="status-panel">Đang tra cứu...</div>';
+      try {
+        const res = await apiGet({ action: "lookup", q: q });
+        if (!res.ok) {
+          box.innerHTML = '<div class="status-panel error">' + esc(res.message) + '</div>';
+          return;
+        }
+        if (!res.items || !res.items.length) {
+          box.innerHTML = '<div class="status-panel warn">Không tìm thấy đơn nào khớp với "' + esc(q) + '".</div>';
+          return;
+        }
+        box.innerHTML = res.items.map(function (item) {
+          return '<div class="card">' +
+            '<div class="card-head"><span class="card-title">' + esc(item.phong) + ' — ' + fmtDateVN(item.ngay) + '</span>' + statusBadge(item.trangThai) + '</div>' +
+            '<div class="card-meta">' +
+              '<div><b>Mã đơn:</b> ' + esc(item.maDon) + ' | <b>Giờ:</b> ' + esc(item.gioBatDau) + ' – ' + esc(item.gioKetThuc) + '</div>' +
+              '<div><b>Người ĐK:</b> ' + esc(item.hoTen) + ' (' + esc(item.donVi) + ') | ' + esc(item.soNguoi) + ' người</div>' +
+              '<div><b>Lý do:</b> ' + esc(item.lyDo) + '</div>' +
+              (item.nguoiDuyet ? ('<div><b>Xử lý bởi:</b> ' + esc(item.nguoiDuyet) + '</div>') : '') +
+              (item.ghiChuDuyet ? ('<div><b>Phản hồi P.TCHC:</b> ' + esc(item.ghiChuDuyet) + '</div>') : '') +
+            '</div></div>';
+        }).join("");
+      } catch (err) {
+        box.innerHTML = '<div class="status-panel error">Lỗi tra cứu: ' + esc(err.message) + '</div>';
+      }
+    }
+
+    function logoutApprover() {
+      localStorage.removeItem("prd_approver_pin");
+      document.getElementById("adminQueueBox").classList.add("hidden");
+      document.getElementById("adminLoginBox").classList.remove("hidden");
+      document.getElementById("approverPin").value = "";
+    }
+
+    async function loadPendingApprovals() {
+      const nameInput = document.getElementById("approverName").value.trim() || localStorage.getItem("prd_approver_name") || "Phòng TCHC";
+      const pinInput = document.getElementById("approverPin").value.trim() || localStorage.getItem("prd_approver_pin") || "";
+      const errBox = document.getElementById("adminAuthErr");
+      errBox.classList.add("hidden");
+
+      if (!pinInput) {
+        errBox.textContent = "Vui lòng nhập Mã PIN duyệt của Phòng TCHC.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("adminCards").innerHTML = '<div class="status-panel">Đang tải danh sách đơn...</div>';
+      try {
+        const res = await apiPost({ action: "pending", pin: pinInput, maDon: pendingHighlightId });
+        if (!res.ok) {
+          if (res.authError) localStorage.removeItem("prd_approver_pin");
+          errBox.textContent = res.message || "Không thể đăng nhập duyệt đơn.";
+          errBox.classList.remove("hidden");
+          document.getElementById("adminQueueBox").classList.add("hidden");
+          document.getElementById("adminLoginBox").classList.remove("hidden");
+          return;
+        }
+        localStorage.setItem("prd_approver_name", nameInput);
+        localStorage.setItem("prd_approver_pin", pinInput);
+        document.getElementById("approverName").value = nameInput;
+        document.getElementById("approverPin").value = pinInput;
+
+        document.getElementById("adminLoginBox").classList.add("hidden");
+        document.getElementById("adminQueueBox").classList.remove("hidden");
+        document.getElementById("adminWelcome").textContent = "Đang duyệt với tên: " + nameInput;
+
+        renderAdminCards(res.items || [], res.phongList || allRooms);
+      } catch (err) {
+        errBox.textContent = "Lỗi kết nối: " + err.message;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function renderAdminCards(items, roomList) {
+      const box = document.getElementById("adminCards");
+      if (!items.length) {
+        box.innerHTML = '<div class="status-panel ok">Hiện không có đơn nào đang chờ duyệt!</div>';
+        return;
+      }
+      box.innerHTML = items.map(function (item) {
+        const isHL = pendingHighlightId && item.maDon.toUpperCase() === pendingHighlightId.toUpperCase();
+        const isPending = (item.trangThai === "Chờ duyệt" || item.trangThai === "Đã đặt");
+        const roomOptions = roomList.map(function (r) {
+          const sel = (r.tenPhong === item.phong) ? " selected" : "";
+          return '<option value="' + esc(r.tenPhong) + '"' + sel + '>' + esc(r.tenPhong) + (r.sucChua ? (" (" + r.sucChua + " chỗ)") : "") + '</option>';
+        }).join("");
+
+        const safeId = item.maDon.replace(/[^A-Za-z0-9_-]/g, "");
+        return '<div class="card' + (isHL ? ' highlight' : '') + '">' +
+          '<div class="card-head">' +
+            '<span class="card-title">' + esc(item.phong) + ' | ' + esc(item.gioBatDau) + '–' + esc(item.gioKetThuc) + ' (' + fmtDateVN(item.ngay) + ')</span>' +
+            statusBadge(item.trangThai) +
+          '</div>' +
+          '<div class="card-meta">' +
+            '<div><b>Mã đơn:</b> ' + esc(item.maDon) + ' | <b>Gửi lúc:</b> ' + esc(item.thoiGianGui) + '</div>' +
+            '<div><b>Người ĐK:</b> ' + esc(item.hoTen) + ' (' + esc(item.donVi) + ') — <a href="https://zalo.me/' + esc(item.sdt) + '" target="_blank" rel="noopener">' + esc(item.sdt) + ' (Zalo)</a></div>' +
+            '<div><b>Lý do:</b> ' + esc(item.lyDo) + ' (' + esc(item.soNguoi) + ' người)</div>' +
+            '<div><b>Yêu cầu:</b> ' + esc(item.yeuCau) + '</div>' +
+            (item.ghiChu ? ('<div><b>Ghi chú:</b> ' + esc(item.ghiChu) + '</div>') : '') +
+            (item.nguoiDuyet ? ('<div><b>Đã xử lý:</b> ' + esc(item.nguoiDuyet) + (item.ghiChuDuyet ? (' — ' + esc(item.ghiChuDuyet)) : '') + '</div>') : '') +
+          '</div>' +
+          (isPending ? (
+            '<div style="margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">' +
+              '<div class="row-2" style="margin-bottom:8px;">' +
+                '<div><label class="field-label" style="font-size:12.5px;">Chốt / Đổi phòng (nếu cần)</label><select id="room_' + safeId + '">' + roomOptions + '</select></div>' +
+                '<div><label class="field-label" style="font-size:12.5px;">Ghi chú duyệt / Lý do từ chối</label><input type="text" id="note_' + safeId + '" placeholder="Bắt buộc nếu từ chối"></div>' +
+              '</div>' +
+              '<div class="card-actions">' +
+                '<button type="button" class="btn btn-success" onclick="submitApproval(\'approve\', \'' + esc(item.maDon) + '\', \'' + safeId + '\')">Duyệt &amp; Chốt phòng</button>' +
+                '<button type="button" class="btn btn-danger" onclick="submitApproval(\'reject\', \'' + esc(item.maDon) + '\', \'' + safeId + '\')">Từ chối (Mở trống lịch)</button>' +
+              '</div>' +
+            '</div>'
+          ) : (
+            item.trangThai === "Đã duyệt" ? (
+              '<div class="card-actions">' +
+                '<button type="button" class="btn btn-gray" onclick="submitApproval(\'complete\', \'' + esc(item.maDon) + '\', \'' + safeId + '\')">Xác nhận đã họp xong &amp; khóa phòng</button>' +
+                '<button type="button" class="btn btn-danger" onclick="quickRejectApproved(\'' + esc(item.maDon) + '\', \'' + safeId + '\')">Hủy lịch này</button>' +
+              '</div>'
+            ) : ''
+          )) +
+        '</div>';
+      }).join("");
+    }
+
+    function quickRejectApproved(maDon, safeId) {
+      const reason = prompt("Nhập lý do hủy lịch " + maDon + ":");
+      if (!reason || !reason.trim()) return;
+      submitApproval("reject", maDon, safeId, reason.trim());
+    }
+
+    function copyTextToClipboard(txt, btnEl) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          btnEl.textContent = "Đã copy câu báo!";
+        });
+      }
+    }
+
+    async function submitApproval(mode, maDon, safeId, forcedReason) {
+      const pin = localStorage.getItem("prd_approver_pin") || document.getElementById("approverPin").value.trim();
+      const nguoiDuyet = localStorage.getItem("prd_approver_name") || document.getElementById("approverName").value.trim() || "Phòng TCHC";
+      const roomEl = document.getElementById("room_" + safeId);
+      const noteEl = document.getElementById("note_" + safeId);
+      const phongChot = roomEl ? roomEl.value : "";
+      const ghiChuDuyet = (forcedReason !== undefined) ? forcedReason : (noteEl ? noteEl.value.trim() : "");
+
+      if (mode === "reject" && !ghiChuDuyet) {
+        alert("Vui lòng nhập lý do từ chối vào ô Ghi chú duyệt / Lý do từ chối.");
+        if (noteEl) noteEl.focus();
+        return;
+      }
+
+      const fb = document.getElementById("adminActionFeedback");
+      fb.className = "status-panel";
+      fb.textContent = "Đang xử lý đơn " + maDon + "...";
+      fb.classList.remove("hidden");
+
+      try {
+        const res = await apiPost({
+          action: mode,
+          pin: pin,
+          maDon: maDon,
+          nguoiDuyet: nguoiDuyet,
+          phongChot: phongChot,
+          ghiChuDuyet: ghiChuDuyet
+        });
+        if (!res.ok) {
+          fb.className = "status-panel error";
+          fb.textContent = res.message || "Không xử lý được đơn.";
+          return;
+        }
+        fb.className = "status-panel ok";
+        let extra = "";
+        if (res.zaloContactUrl && res.tinNhanMauBaoNguoiDK) {
+          const encodedMsg = res.tinNhanMauBaoNguoiDK.replace(/'/g, "\\'");
+          extra = '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<a class="btn btn-primary" style="padding:7px 12px; font-size:13px;" href="' + esc(res.zaloContactUrl) + '" target="_blank" rel="noopener">Mở Zalo báo người ĐK</a>' +
+            '<button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:13px;" onclick="copyTextToClipboard(\'' + encodedMsg + '\', this)">Copy câu báo nhanh</button>' +
+            '</div>';
+        }
+        fb.innerHTML = "<b>" + esc(res.message) + "</b> (Đã gửi thông báo vào nhóm trực Zalo)." + extra;
+        await loadPendingApprovals();
+      } catch (err) {
+        fb.className = "status-panel error";
+        fb.textContent = "Lỗi kết nối: " + err.message;
+      }
+    }
+
+    // ===== KHỞI TẠO TRANG =====
+    document.addEventListener("DOMContentLoaded", async function () {
+      initTimePickers();
+
+      const savedName = localStorage.getItem("prd_approver_name");
+      const savedPin = localStorage.getItem("prd_approver_pin");
+      if (savedName) document.getElementById("approverName").value = savedName;
+      if (savedPin) document.getElementById("approverPin").value = savedPin;
+
+      // Kiểm tra nếu mở từ link duyệt nhanh trong tin nhắn Zalo (?duyet=DK-...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const duyetParam = urlParams.get("duyet");
+      if (duyetParam) {
+        pendingHighlightId = duyetParam.trim();
+        switchTab("manage");
+        if (savedPin) loadPendingApprovals();
+      }
+
+      document.getElementById("khuVuc").addEventListener("change", function () { populatePhongByKhuVuc(); });
+      document.getElementById("phong").addEventListener("change", evaluateAvailability);
+      document.getElementById("ngay").addEventListener("change", loadDaySchedule);
+      document.getElementById("soNguoi").addEventListener("input", checkCapacityWarning);
+      document.getElementById("overviewNgay").addEventListener("change", loadOverviewSchedule);
+      document.getElementById("overviewKhuVuc").addEventListener("change", renderOverview);
+      document.getElementById("sdt").addEventListener("blur", function () {
+        const s = cleanPhone(this.value);
+        const hint = document.getElementById("sdtHint");
+        if (s && !isValidVNPhone(s)) {
+          hint.style.color = "#d93025";
+          hint.textContent = "SĐT chưa đúng 10 số Việt Nam (VD: 0912345678).";
+        } else {
+          hint.style.color = "#5c6b7a";
+          hint.textContent = "";
+        }
+      });
+
+      // Tải dữ liệu khởi tạo từ Google Apps Script API
+      try {
+        const res = await apiGet({ action: "init" });
+        if (!res.ok) throw new Error(res.message || "Lỗi tải dữ liệu");
+        serverToday = res.homNay;
+        serverMaxDate = res.ngayToiDa;
+        allRooms = res.phongList || [];
+        currentDayBookings = res.lichTrongNgay || [];
+
+        const selDV = document.getElementById("donVi");
+        (res.donViList || []).forEach(function (dv) { selDV.add(new Option(dv, dv)); });
+
+        const ngayEl = document.getElementById("ngay");
+        ngayEl.min = serverToday;
+        ngayEl.max = serverMaxDate;
+        ngayEl.value = serverToday;
+        document.getElementById("ngayHint").textContent = "Đặt từ " + fmtDateVN(serverToday) + " đến tối đa " + fmtDateVN(serverMaxDate) + " (30 ngày).";
+
+        const ovNgay = document.getElementById("overviewNgay");
+        ovNgay.value = serverToday;
+        overviewBookings = currentDayBookings;
+
+        populateKhuVuc();
+      } catch (err) {
+        document.getElementById("statusPanel").className = "status-panel error";
+        document.getElementById("statusPanel").innerHTML = "Không kết nối được máy chủ lịch phòng: " + esc(err.message);
+      }
+
+      // Gửi đơn đăng ký
+      document.getElementById("bookingForm").addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        const errBox = document.getElementById("submitError");
+        errBox.classList.add("hidden");
+
+        if (isConflictNow) {
+          errBox.textContent = "Khung giờ đang không hợp lệ hoặc bị trùng lịch. Vui lòng kiểm tra lại khung màu đỏ ở trên.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const sdtClean = cleanPhone(document.getElementById("sdt").value);
+        if (!isValidVNPhone(sdtClean)) {
+          errBox.textContent = "Số điện thoại / Zalo không hợp lệ. Vui lòng nhập đúng 10 số Việt Nam (VD: 0912345678).";
+          errBox.classList.remove("hidden");
+          document.getElementById("sdt").focus();
+          return;
+        }
+
+        const t = getSelectedTimes();
+        const yeuCauChecked = Array.from(document.querySelectorAll("#yeuCauChecks input:checked")).map(function (el) { return el.value; });
+        const lyDoBase = document.getElementById("lyDo").value;
+        const noiDungNgan = document.getElementById("noiDungNgan").value.trim();
+
+        const payload = {
+          action: "book",
+          hoTen: document.getElementById("hoTen").value.trim(),
+          donVi: document.getElementById("donVi").value,
+          sdt: sdtClean,
+          soNguoi: document.getElementById("soNguoi").value.trim(),
+          khuVuc: document.getElementById("khuVuc").value,
+          phong: document.getElementById("phong").value,
+          phongCuTheThem: document.getElementById("phongCuTheThem").value.trim(),
+          ngay: document.getElementById("ngay").value,
+          gioBatDau: t.bd,
+          gioKetThuc: t.kt,
+          lyDo: noiDungNgan ? (lyDoBase + " — " + noiDungNgan) : lyDoBase,
+          yeuCau: yeuCauChecked,
+          ghiChu: document.getElementById("ghiChu").value.trim(),
+          xacNhanBaoTruc: document.getElementById("xacNhanBaoTruc").checked
+        };
+
+        if (!payload.hoTen || !payload.donVi || !payload.soNguoi || !payload.ngay) {
+          errBox.textContent = "Vui lòng điền đầy đủ Họ tên, Đơn vị, SĐT/Zalo, Số người và Ngày sử dụng.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (!payload.xacNhanBaoTruc) {
+          errBox.textContent = "Vui lòng tích xác nhận sẽ báo lại nhóm trực Phòng TCHC khi họp/sử dụng xong.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        // Chống bấm đúp phía trình duyệt
+        const fp = [payload.sdt, payload.phong, payload.ngay, payload.gioBatDau, payload.gioKetThuc].join("|");
+        if (fp === lastSubmitFingerprint && (Date.now() - lastSubmitAt) < 120000) {
+          errBox.textContent = "Bạn vừa gửi đúng đơn này cách đây ít giây rồi, không cần bấm gửi lại!";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const btn = document.getElementById("btnSubmit");
+        btn.disabled = true;
+        btn.textContent = "Đang kiểm tra lịch & gửi yêu cầu...";
+
+        try {
+          const res = await apiPost(payload);
+          btn.textContent = "Gửi yêu cầu đăng ký phòng";
+          if (res && res.lichTrongNgay) currentDayBookings = res.lichTrongNgay;
+
+          if (!res || !res.ok) {
+            btn.disabled = false;
+            errBox.textContent = (res && res.message) ? res.message : "Không gửi được yêu cầu. Vui lòng thử lại.";
+            errBox.classList.remove("hidden");
+            evaluateAvailability();
+            return;
+          }
+
+          lastSubmitFingerprint = fp;
+          lastSubmitAt = Date.now();
+
+          document.getElementById("bookingForm").style.display = "none";
+          document.getElementById("resultScreen").style.display = "block";
+          document.getElementById("resultSummary").innerHTML =
+            "<b>Mã đơn:</b> " + esc(res.maDon) + " " + statusBadge(res.trangThai || "Chờ duyệt") + "<br>" +
+            "<b>Phòng:</b> " + esc(payload.phong) + (payload.phongCuTheThem ? (" (" + esc(payload.phongCuTheThem) + ")") : "") + "<br>" +
+            "<b>Thời gian:</b> " + esc(payload.gioBatDau) + " – " + esc(payload.gioKetThuc) + " | Ngày " + fmtDateVN(payload.ngay) + "<br>" +
+            "<b>Người đăng ký:</b> " + esc(payload.hoTen) + " (" + esc(payload.donVi) + ") — " + esc(payload.sdt) + "<br>" +
+            "<b>Lý do:</b> " + esc(payload.lyDo) + " (" + esc(payload.soNguoi) + " người)";
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Gửi yêu cầu đăng ký phòng";
+          errBox.textContent = "Lỗi kết nối máy chủ: " + err.message;
+          errBox.classList.remove("hidden");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
