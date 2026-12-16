@@ -140,6 +140,46 @@
       background: #164e87;
       color: #fff;
     }
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+    @media (max-width: 480px) {
+      .room-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .room-option {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 10px;
+      border: 1.5px solid #cfd8e3;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13.8px;
+      font-weight: 600;
+      color: #1f2d3d;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .room-option input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: #164e87;
+    }
+    .room-option.checked {
+      border-color: #164e87;
+      background: #e8f1fb;
+      color: #164e87;
+    }
+    .room-cap {
+      font-size: 11.8px;
+      font-weight: 400;
+      color: #5c6b7a;
+    }
 
     .confirm-box {
       background: #f8f9fb;
@@ -212,19 +252,23 @@
 
         <div class="section-title">2. Địa điểm &amp; Thời gian</div>
 
-        <div class="row-2">
-          <div class="field">
-            <label class="field-label" for="khuVuc">Địa điểm / Khu vực <span class="req">*</span></label>
-            <select id="khuVuc" required>
-              <option value="">-- Đang tải dữ liệu... --</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="field-label" for="phongCuTheThem">Phòng cụ thể (tích chọn nhanh hoặc gõ)</label>
-            <input type="text" id="phongCuTheThem" placeholder="Tích bên dưới hoặc để trống nếu nhờ sắp xếp">
+        <div class="field">
+          <label class="field-label">Địa điểm (chọn 1 phòng) <span class="req">*</span></label>
+          <div class="room-grid" id="roomRadioGrid">
+            <label class="room-option"><input type="radio" name="diaDiem" value="Phòng họp" required> <span>Phòng họp</span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B1.1"> <span>B1.1 <span class="room-cap">(64)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B1.2"> <span>B1.2 <span class="room-cap">(60)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B1.3"> <span>B1.3 <span class="room-cap">(38)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B2.1"> <span>B2.1 <span class="room-cap">(56)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B2.2"> <span>B2.2 <span class="room-cap">(64)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B2.3"> <span>B2.3 <span class="room-cap">(120)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B3.1"> <span>B3.1 <span class="room-cap">(56)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B3.2"> <span>B3.2 <span class="room-cap">(62)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="B3.3"> <span>B3.3 <span class="room-cap">(120)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="A1.3"> <span>A1.3 <span class="room-cap">(75)</span></span></label>
+            <label class="room-option"><input type="radio" name="diaDiem" value="HT A"> <span>HT A <span class="room-cap">(210)</span></span></label>
           </div>
         </div>
-        <div id="roomQuickChips" class="quick-chips hidden"></div>
 
         <div class="row-2">
           <div class="field">
@@ -388,33 +432,21 @@
       });
     }
 
-    function renderRoomQuickChips() {
-      const kv = document.getElementById("khuVuc").value;
-      const box = document.getElementById("roomQuickChips");
-      const input = document.getElementById("phongCuTheThem");
-      const rooms = allRooms.filter(function (r) { return r.khuVuc === kv; });
-      if (!rooms.length) {
-        box.classList.add("hidden");
-        box.innerHTML = "";
-        return;
-      }
-      box.classList.remove("hidden");
-      const curVal = input.value.trim();
-      box.innerHTML = rooms.map(function (r) {
-        const capText = r.sucChua > 0 ? (" (" + r.sucChua + " chỗ)") : "";
-        const selCls = (curVal === r.tenPhong) ? " selected" : "";
-        return "<button type='button' class='chip-btn" + selCls + "' onclick=\"chonNhanhPhong('" + r.tenPhong.replace(/'/g, "\\'") + "')\">" + esc(r.tenPhong + capText) + "</button>";
-      }).join("");
+    function getSelectedRoom() {
+      const el = document.querySelector("input[name='diaDiem']:checked");
+      return el ? el.value : "";
     }
 
-    function chonNhanhPhong(tenPhong) {
-      const input = document.getElementById("phongCuTheThem");
-      if (input.value.trim() === tenPhong) {
-        input.value = "";
-      } else {
-        input.value = tenPhong;
-      }
-      renderRoomQuickChips();
+    function initRoomRadios() {
+      const radios = Array.from(document.querySelectorAll("input[name='diaDiem']"));
+      radios.forEach(function (r) {
+        r.addEventListener("change", function () {
+          radios.forEach(function (item) {
+            item.closest(".room-option").classList.toggle("checked", item.checked);
+          });
+          evaluateAvailability();
+        });
+      });
     }
 
     function updateGhiChuRequirement() {
@@ -449,14 +481,25 @@
       });
     }
 
+    function sync24HourMinutes(gioEl, phutEl) {
+      if (gioEl.value === "24") {
+        phutEl.value = "00";
+        Array.from(phutEl.options).forEach(function (opt) { opt.disabled = (opt.value !== "00"); });
+      } else {
+        Array.from(phutEl.options).forEach(function (opt) { opt.disabled = false; });
+      }
+    }
+
     function initTimePickers() {
       const gioBD = document.getElementById("gioBD");
       const gioKT = document.getElementById("gioKT");
       const phutBD = document.getElementById("phutBD");
       const phutKT = document.getElementById("phutKT");
 
-      for (let h = 6; h <= 21; h++) gioBD.add(new Option(pad2(h) + " giờ", pad2(h)));
-      for (let h = 7; h <= 22; h++) gioKT.add(new Option(pad2(h) + " giờ", pad2(h)));
+      for (let h = 1; h <= 24; h++) {
+        gioBD.add(new Option(pad2(h) + " giờ", pad2(h)));
+        gioKT.add(new Option(pad2(h) + " giờ", pad2(h)));
+      }
       for (let m = 0; m < 60; m += 5) {
         const s = pad2(m);
         phutBD.add(new Option(s + " phút", s));
@@ -467,24 +510,34 @@
       let defH = now.getHours();
       let defM = Math.ceil(now.getMinutes() / 5) * 5;
       if (defM >= 60) { defH += 1; defM = 0; }
-      if (defH < 8 || defH > 20) { defH = 8; defM = 30; }
-      gioBD.value = pad2(Math.min(21, Math.max(6, defH)));
+      if (defH < 1 || defH > 23) { defH = 8; defM = 30; }
+      gioBD.value = pad2(Math.min(23, Math.max(1, defH)));
       phutBD.value = pad2(defM);
-      gioKT.value = pad2(Math.min(22, parseInt(gioBD.value, 10) + 2));
-      phutKT.value = phutBD.value;
+      const endH = Math.min(24, parseInt(gioBD.value, 10) + 2);
+      gioKT.value = pad2(endH);
+      phutKT.value = (endH === 24) ? "00" : phutBD.value;
+      sync24HourMinutes(gioBD, phutBD);
+      sync24HourMinutes(gioKT, phutKT);
 
       gioBD.addEventListener("change", function () {
+        sync24HourMinutes(gioBD, phutBD);
         if (!userTouchedEndTime) {
-          gioKT.value = pad2(Math.min(22, parseInt(gioBD.value, 10) + 2));
-          phutKT.value = phutBD.value;
+          const nextH = Math.min(24, parseInt(gioBD.value, 10) + 2);
+          gioKT.value = pad2(nextH);
+          phutKT.value = (nextH === 24) ? "00" : phutBD.value;
+          sync24HourMinutes(gioKT, phutKT);
         }
         evaluateAvailability();
       });
       phutBD.addEventListener("change", function () {
-        if (!userTouchedEndTime) phutKT.value = phutBD.value;
+        if (!userTouchedEndTime && gioKT.value !== "24") phutKT.value = phutBD.value;
         evaluateAvailability();
       });
-      gioKT.addEventListener("change", function () { userTouchedEndTime = true; evaluateAvailability(); });
+      gioKT.addEventListener("change", function () {
+        userTouchedEndTime = true;
+        sync24HourMinutes(gioKT, phutKT);
+        evaluateAvailability();
+      });
       phutKT.addEventListener("change", function () { userTouchedEndTime = true; evaluateAvailability(); });
     }
 
@@ -501,32 +554,18 @@
       };
     }
 
-    function populateKhuVuc() {
-      const sel = document.getElementById("khuVuc");
-      sel.innerHTML = "";
-      const seen = {};
-      allRooms.forEach(function (r) {
-        if (!seen[r.khuVuc]) {
-          seen[r.khuVuc] = true;
-          sel.add(new Option(r.khuVuc, r.khuVuc));
-        }
-      });
-      renderRoomQuickChips();
-      evaluateAvailability();
-    }
-
     function evaluateAvailability() {
       const panel = document.getElementById("statusPanel");
       const btn = document.getElementById("btnSubmit");
-      const kv = document.getElementById("khuVuc").value;
+      const room = getSelectedRoom();
       const ngay = document.getElementById("ngay").value;
       const t = getSelectedTimes();
 
       isBlockedNow = false;
 
-      if (!kv || !ngay) {
+      if (!room || !ngay) {
         panel.className = "status-panel";
-        panel.innerHTML = "Chọn <b>Địa điểm</b> và <b>Ngày sử dụng</b> để xem lịch đã đăng ký.";
+        panel.innerHTML = "Chọn <b>Địa điểm (1 phòng)</b> và <b>Ngày sử dụng</b> để xem lịch đã đăng ký.";
         btn.disabled = false;
         return;
       }
@@ -564,32 +603,31 @@
         }
       }
 
-      const kvRooms = allRooms.filter(function (r) { return r.khuVuc === kv; });
-      const isSingleRoomArea = (kvRooms.length === 1 && kvRooms[0].chanTrung);
-      const areaBookings = currentDayBookings.filter(function (b) { return b.khuVuc === kv; });
+      const roomBookings = currentDayBookings.filter(function (b) {
+        return b.khuVuc === room || b.phong === room || (b.phong && b.phong.indexOf(room) >= 0);
+      });
 
-      const bookedHtml = areaBookings.length
-        ? ("<div style='margin-top:6px'><b>Lịch đã đăng ký tại " + esc(kv) + " ngày " + fmtDateVN(ngay) + ":</b><ul class='booked-list'>" +
-           areaBookings.map(function (b) {
-             const roomTag = (b.phong && b.phong !== kv) ? (" [" + esc(b.phong) + "]") : "";
-             return "<li><b>" + esc(b.gioBatDau) + " – " + esc(b.gioKetThuc) + "</b>" + roomTag + ": " + esc(b.donVi) + " (" + esc(b.lyDo) + ")</li>";
+      const bookedHtml = roomBookings.length
+        ? ("<div style='margin-top:6px'><b>Lịch đã đăng ký tại " + esc(room) + " ngày " + fmtDateVN(ngay) + ":</b><ul class='booked-list'>" +
+           roomBookings.map(function (b) {
+             return "<li><b>" + esc(b.gioBatDau) + " – " + esc(b.gioKetThuc) + "</b>: " + esc(b.donVi) + " (" + esc(b.lyDo) + ")</li>";
            }).join("") + "</ul></div>")
         : "";
 
-      const conflict = areaBookings.find(function (b) {
+      const conflict = roomBookings.find(function (b) {
         return b.startMin < t.eMin && t.sMin < b.endMin;
       });
 
-      if (isSingleRoomArea && conflict) {
+      if (conflict) {
         panel.className = "status-panel warn";
         panel.innerHTML =
-          "<b>Lưu ý trùng giờ tại " + esc(kv) + ":</b> Khung <b>" + t.bd + " – " + t.kt + "</b> đang trùng với đơn của <b>" + esc(conflict.donVi) + "</b> (" + esc(conflict.gioBatDau) + " – " + esc(conflict.gioKetThuc) + "). Bạn vẫn có thể gửi để Phòng TCHC điều phối sang phòng khác." +
+          "<b>Lưu ý trùng giờ tại " + esc(room) + ":</b> Khung <b>" + t.bd + " – " + t.kt + "</b> đang trùng với đơn của <b>" + esc(conflict.donVi) + "</b> (" + esc(conflict.gioBatDau) + " – " + esc(conflict.gioKetThuc) + "). Bạn vẫn có thể gửi để Phòng TCHC điều phối sang phòng khác." +
           bookedHtml;
         btn.disabled = false;
       } else {
         panel.className = "status-panel ok";
         panel.innerHTML =
-          "<b>Sẵn sàng gửi đăng ký:</b> <b>" + esc(kv) + "</b> khung <b>" + t.bd + " – " + t.kt + "</b> ngày " + fmtDateVN(ngay) + " (Phòng TCHC sẽ sắp xếp phòng)." +
+          "<b>Sẵn sàng gửi đăng ký:</b> <b>" + esc(room) + "</b> khung <b>" + t.bd + " – " + t.kt + "</b> ngày " + fmtDateVN(ngay) + " (Phòng TCHC sẽ sắp xếp phòng)." +
           bookedHtml;
         btn.disabled = false;
       }
@@ -621,15 +659,10 @@
 
     document.addEventListener("DOMContentLoaded", async function () {
       initTimePickers();
+      initRoomRadios();
       initYeuCauCheckboxes();
       updateGhiChuRequirement();
 
-      document.getElementById("khuVuc").addEventListener("change", function () {
-        document.getElementById("phongCuTheThem").value = "";
-        renderRoomQuickChips();
-        evaluateAvailability();
-      });
-      document.getElementById("phongCuTheThem").addEventListener("input", renderRoomQuickChips);
       document.getElementById("ngay").addEventListener("change", loadDaySchedule);
       document.getElementById("sdt").addEventListener("blur", function () {
         const s = cleanPhone(this.value);
@@ -659,7 +692,7 @@
         ngayEl.max = serverMaxDate;
         ngayEl.value = serverToday;
 
-        populateKhuVuc();
+        evaluateAvailability();
       } catch (err) {
         document.getElementById("statusPanel").className = "status-panel error";
         document.getElementById("statusPanel").innerHTML = "Không kết nối được máy chủ lịch phòng: " + esc(err.message);
@@ -693,12 +726,19 @@
           }
           return el.value;
         });
-        const khuVuc = document.getElementById("khuVuc").value;
-        const phongCuThe = document.getElementById("phongCuTheThem").value.trim();
+        const khuVuc = getSelectedRoom();
+        const phongCuThe = "";
         const soNguoi = parseInt(document.getElementById("soNguoi").value, 10);
         const noiDungDangKy = document.getElementById("noiDungDangKy").value.trim();
         const ghiChu = document.getElementById("ghiChu").value.trim();
         const chonKhac = document.getElementById("chkKhac").checked;
+
+        if (!khuVuc) {
+          errBox.textContent = "Vui lòng chọn 1 phòng ở mục Địa điểm.";
+          errBox.classList.remove("hidden");
+          document.getElementById("roomRadioGrid").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
 
         if (isNaN(soNguoi) || soNguoi < 1) {
           errBox.textContent = "Vui lòng nhập Số lượng người tham gia (lớn hơn 0).";
