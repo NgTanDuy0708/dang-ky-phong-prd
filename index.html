@@ -194,8 +194,7 @@
           </div>
           <div class="field">
             <label class="field-label" for="phongCuTheThem">Ghi rõ phòng cụ thể (nếu có)</label>
-            <input type="text" id="phongCuTheThem" list="phongGoiY" placeholder="Chọn hoặc nhập VD: B1.3, A1.3... (để trống nếu nhờ sắp xếp)">
-            <datalist id="phongGoiY"></datalist>
+            <input type="text" id="phongCuTheThem" placeholder="VD: B1.3, A1.3, T2.1.1... (để trống nếu nhờ sắp xếp)">
           </div>
         </div>
 
@@ -242,31 +241,17 @@
           <label class="field-label">Yêu cầu (nước uống, hậu cần, kỹ thuật) <span class="req">*</span></label>
           <div class="checks" id="yeuCauChecks">
             <label class="check-item"><input type="checkbox" id="chkKhong" value="Không"> <span>Không</span></label>
-            <label class="check-item"><input type="checkbox" id="chkNuocChai" value="Nước uống đóng chai"> <span>Nước uống đóng chai</span></label>
-            <label class="check-item"><input type="checkbox" value="Nước bình / Ly uống nước"> <span>Nước bình / Ly uống nước</span></label>
-            <label class="check-item"><input type="checkbox" value="Trà / Cà phê / Giải khát"> <span>Trà / Cà phê / Giải khát</span></label>
-            <label class="check-item"><input type="checkbox" value="Khăn trải bàn"> <span>Khăn trải bàn</span></label>
-            <label class="check-item"><input type="checkbox" value="Hoa tươi / Trang trí"> <span>Hoa tươi / Trang trí</span></label>
-            <label class="check-item"><input type="checkbox" value="Bục phát biểu"> <span>Bục phát biểu</span></label>
-            <label class="check-item"><input type="checkbox" value="Bảng / Bút lông"> <span>Bảng / Bút lông</span></label>
+            <label class="check-item"><input type="checkbox" value="Nước uống đóng chai"> <span>Nước uống đóng chai</span></label>
             <label class="check-item"><input type="checkbox" value="Máy chiếu / Màn chiếu"> <span>Máy chiếu / Màn chiếu</span></label>
             <label class="check-item"><input type="checkbox" value="Micro / Âm thanh"> <span>Micro / Âm thanh</span></label>
             <label class="check-item"><input type="checkbox" value="Họp trực tuyến (Zoom / Meet)"> <span>Họp trực tuyến (Zoom/Meet)</span></label>
-            <label class="check-item"><input type="checkbox" value="Mở máy lạnh trước giờ họp"> <span>Mở máy lạnh trước giờ họp</span></label>
-            <label class="check-item"><input type="checkbox" value="Mở cửa / Thang máy Lạc Hồng"> <span>Mở cửa / Thang máy Lạc Hồng</span></label>
-            <label class="check-item"><input type="checkbox" value="Hỗ trợ sắp xếp bàn ghế"> <span>Hỗ trợ sắp xếp bàn ghế</span></label>
-            <label class="check-item"><input type="checkbox" value="Backdrop / Tiêu đề / Chụp hình"> <span>Backdrop / Tiêu đề / Chụp hình</span></label>
             <label class="check-item"><input type="checkbox" id="chkKhac" value="Khác"> <span>Khác (ghi rõ ở Ghi chú)</span></label>
-          </div>
-          <div id="nuocChaiBox" class="confirm-box hidden" style="margin-top: 10px;">
-            <label class="field-label" for="soChaiNuoc" style="margin-bottom: 4px;">Số lượng nước uống đóng chai (chai) <span class="req">*</span></label>
-            <input type="number" id="soChaiNuoc" min="1" max="1000" inputmode="numeric" placeholder="Nhập số chai (ví dụ: 15)">
           </div>
         </div>
 
         <div class="field">
           <label class="field-label" for="ghiChu">Ghi chú thêm / Yêu cầu cụ thể <span id="ghiChuReq" class="req hidden">*</span></label>
-          <textarea id="ghiChu" placeholder="Ghi rõ kiểu sắp xếp bàn ghế, tên đơn vị sửa chữa, yêu cầu cụ thể khác..."></textarea>
+          <textarea id="ghiChu" placeholder="Ghi rõ số lượng người/chai nước, yêu cầu cụ thể khác..."></textarea>
           <div class="hint hidden" id="ghiChuHint" style="color: #d93025;">Bạn đã chọn Yêu cầu khác — vui lòng ghi rõ yêu cầu vào ô này.</div>
         </div>
 
@@ -350,19 +335,11 @@
       document.getElementById("ghiChuReq").classList.toggle("hidden", !isOther);
       document.getElementById("ghiChuHint").classList.toggle("hidden", !isOther);
       document.getElementById("ghiChu").required = isOther;
-
-      const isNuocChai = document.getElementById("chkNuocChai").checked;
-      const nuocBox = document.getElementById("nuocChaiBox");
-      const soChaiInput = document.getElementById("soChaiNuoc");
-      nuocBox.classList.toggle("hidden", !isNuocChai);
-      soChaiInput.required = isNuocChai;
-      if (!isNuocChai) soChaiInput.value = "";
     }
 
     function initYeuCauCheckboxes() {
       const allChecks = Array.from(document.querySelectorAll("#yeuCauChecks input[type='checkbox']"));
       const chkKhong = document.getElementById("chkKhong");
-      const chkNuocChai = document.getElementById("chkNuocChai");
       allChecks.forEach(function (el) {
         el.addEventListener("change", function () {
           if (el === chkKhong && chkKhong.checked) {
@@ -371,9 +348,6 @@
             chkKhong.checked = false;
           }
           updateGhiChuRequirement();
-          if (el === chkNuocChai && chkNuocChai.checked) {
-            document.getElementById("soChaiNuoc").focus();
-          }
         });
       });
     }
@@ -430,20 +404,6 @@
       };
     }
 
-    function updatePhongGoiY() {
-      const kv = document.getElementById("khuVuc").value;
-      const dl = document.getElementById("phongGoiY");
-      if (!dl) return;
-      dl.innerHTML = "";
-      allRooms
-        .filter(function (r) { return r.khuVuc === kv && r.tenPhong !== kv; })
-        .forEach(function (r) {
-          const opt = document.createElement("option");
-          opt.value = r.tenPhong;
-          dl.appendChild(opt);
-        });
-    }
-
     function populateKhuVuc() {
       const sel = document.getElementById("khuVuc");
       sel.innerHTML = "";
@@ -454,7 +414,6 @@
           sel.add(new Option(r.khuVuc, r.khuVuc));
         }
       });
-      updatePhongGoiY();
       evaluateAvailability();
     }
 
@@ -559,9 +518,6 @@
       document.getElementById("bookingForm").style.display = "block";
       document.getElementById("submitError").classList.add("hidden");
       document.getElementById("xacNhanBaoTruc").checked = false;
-      document.querySelectorAll("#yeuCauChecks input[type='checkbox']").forEach(function (el) { el.checked = false; });
-      document.getElementById("soChaiNuoc").value = "";
-      updateGhiChuRequirement();
       loadDaySchedule();
     }
 
@@ -570,10 +526,7 @@
       initYeuCauCheckboxes();
       updateGhiChuRequirement();
 
-      document.getElementById("khuVuc").addEventListener("change", function () {
-        updatePhongGoiY();
-        evaluateAvailability();
-      });
+      document.getElementById("khuVuc").addEventListener("change", evaluateAvailability);
       document.getElementById("ngay").addEventListener("change", loadDaySchedule);
       document.getElementById("sdt").addEventListener("blur", function () {
         const s = cleanPhone(this.value);
@@ -629,21 +582,7 @@
         }
 
         const t = getSelectedTimes();
-        const chonNuocChai = document.getElementById("chkNuocChai").checked;
-        const soChaiNuoc = parseInt(document.getElementById("soChaiNuoc").value, 10);
-        if (chonNuocChai && (isNaN(soChaiNuoc) || soChaiNuoc < 1)) {
-          errBox.textContent = "Vui lòng nhập số lượng nước uống đóng chai (lớn hơn 0).";
-          errBox.classList.remove("hidden");
-          document.getElementById("soChaiNuoc").focus();
-          return;
-        }
-
-        const yeuCauChecked = Array.from(document.querySelectorAll("#yeuCauChecks input:checked")).map(function (el) {
-          if (el.id === "chkNuocChai") {
-            return "Nước uống đóng chai (" + soChaiNuoc + " chai)";
-          }
-          return el.value;
-        });
+        const yeuCauChecked = Array.from(document.querySelectorAll("#yeuCauChecks input:checked")).map(function (el) { return el.value; });
         const khuVuc = document.getElementById("khuVuc").value;
         const phongCuThe = document.getElementById("phongCuTheThem").value.trim();
         const soNguoi = parseInt(document.getElementById("soNguoi").value, 10);
